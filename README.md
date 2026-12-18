@@ -22,8 +22,10 @@ Juego de lucha 3D en navegador con **Three.js**, **7 robots combatientes** con e
 - `O` / `L`: Especiales · `P`: Super combo de 5 golpes
 
 ## Enlaces
-- **Live (Hugging Face Spaces):** https://dimensionalpulsar-mma-lab-robots.hf.space
+- **Portfolio:** https://dimensionalpulsar-portafolios.static.hf.space/
+- **Live (Hugging Face Spaces):** https://dimensionalpulsar-mma-lab-robots.static.hf.space/
 - **Live (GitLab Pages):** https://dimensionalpulsar.gitlab.io/robots/
+- **GitHub:** https://github.com/dimensionalpulsar-a11y/robotsarena
 
 ## Correr en local
 ```bash
