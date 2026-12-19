@@ -100,6 +100,7 @@
       </div>
     </div>
     <div class="select-hint" id="select-hint">P1: WASD + ENTER</div>
+    <button id="select-confirm-btn" class="mobile-confirm-btn">ELEGIR ROBOT ▶</button>
   </div>
 
   <!-- STAGE SELECT -->
@@ -171,10 +172,11 @@
     </div>
     <div class="combo p1" id="p1-combo"></div>
     <div class="combo p2" id="p2-combo"></div>
+    <button id="touch-pause-btn" class="touch-pause-btn" title="Pausa">❚❚</button>
     <div class="hud-controls-bar" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;letter-spacing:0.06em;color:rgba(255,255,255,0.75);background:rgba(0,0,0,0.55);padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;">
       WASD Mover (S Agacharse · Atrás Guardia) · Q/E Esquiva 3D · U/I Puños/Codos · J/K Patadas/Rodillas · O/L Especial · ESPACIO Super · ESC Pausa
     </div>
-    <!-- Mobile Touch Controls (shown only on touch devices) -->
+    <!-- Mobile Landscape Touch Controls -->
     <div id="touch-controls" class="touch-controls">
       <div class="tc-left">
         <div class="tc-row">
@@ -202,6 +204,20 @@
         <div class="tc-row">
           <button class="tc-btn tc-super" data-key=" ">SUPER</button>
         </div>
+      </div>
+    </div>
+    <!-- Android 9:16 Portrait Touch Controls: D-pad (◀ ▼ ▶) + 4 Buttons (Golpe, Patada, Brinco, Especial) -->
+    <div id="touch-controls-android" class="touch-controls-android">
+      <div class="tca-left">
+        <button class="tca-dir" data-key="a" aria-label="Izquierda">◀</button>
+        <button class="tca-dir" data-key="s" aria-label="Agacharse">▼</button>
+        <button class="tca-dir" data-key="d" aria-label="Derecha">▶</button>
+      </div>
+      <div class="tca-right">
+        <button class="tca-act tca-punch" data-action="punch"><span>👊</span><small>GOLPE</small></button>
+        <button class="tca-act tca-jump" data-action="jump"><span>⬆</span><small>BRINCO</small></button>
+        <button class="tca-act tca-kick" data-action="kick"><span>🦵</span><small>PATADA</small></button>
+        <button class="tca-act tca-especial" id="btn-android-especial" data-action="especial"><span>⚡</span><small>ESPECIAL</small></button>
       </div>
     </div>
   </div>
@@ -234,10 +250,10 @@
   </div>
 </div>
 
-<button id="fs-btn" title="Pantalla completa horizontal"
-   style="position:fixed;bottom:10px;right:155px;z-index:10000;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(10,12,18,0.68);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.82);font-size:11px;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;backdrop-filter:blur(4px);">
-  ⛶
-</button>
+<div class="top-utility-pills">
+  <button id="mode-btn" class="util-pill" title="Cambiar entre versión 9:16 Android y 16:9">9:16</button>
+  <button id="fs-btn" class="util-pill" title="Pantalla completa">⛶</button>
+</div>
 
 <div id="rotate-overlay" class="rotate-overlay hidden">
   <div class="rotate-box">
@@ -248,10 +264,7 @@
   </div>
 </div>
 
-<a href="https://dimensionalpulsar-portafolios.static.hf.space/" target="_blank" rel="noopener noreferrer" title="Portafolio — DimensionalPulsar"
-   style="position:fixed;bottom:10px;right:14px;z-index:10000;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(10,12,18,0.68);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.82);font-size:11px;font-family:system-ui,-apple-system,sans-serif;text-decoration:none;letter-spacing:0.04em;backdrop-filter:blur(4px);transition:border-color .15s,color .15s;"
-   onmouseover="this.style.borderColor='#00d4ff';this.style.color='#fff';"
-   onmouseout="this.style.borderColor='rgba(255,255,255,0.16)';this.style.color='rgba(255,255,255,0.82)';">
+<a id="copyright-pill" class="copyright-pill" href="https://dimensionalpulsar-portafolios.static.hf.space/" target="_blank" rel="noopener noreferrer" title="Portafolio — DimensionalPulsar">
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="10"/>
     <path d="M14.83 14.83a4 4 0 1 1 0-5.66"/>

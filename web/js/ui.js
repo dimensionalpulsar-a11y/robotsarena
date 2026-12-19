@@ -42,6 +42,13 @@ export class UI {
       el.style.width = pct + '%';
       el.classList.toggle('full', f.meter >= 33);
     }
+    const espBtn = document.getElementById('btn-android-especial');
+    if (espBtn) {
+      const ready = f1.meter >= 33;
+      espBtn.classList.toggle('super-ready', ready);
+      const lbl = espBtn.querySelector('small');
+      if (lbl) lbl.textContent = ready ? 'SUPER!' : 'ESPECIAL';
+    }
   }
 
   updateRounds(f1, f2) {

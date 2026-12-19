@@ -29,11 +29,54 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 120);
 camera.position.set(0, 1.4, 4.6);
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+const urlParams = new URLSearchParams(location.search);
+const isAndroidUA = /Android/i.test(navigator.userAgent);
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+if (isTouchDevice) document.body.classList.add('is-touch');
+
+let forcedLayout = urlParams.get('android') === '1' ? '9x16' : (urlParams.get('desktop') === '1' ? '16x9' : null);
+
+function isAndroid9x16() {
+  if (forcedLayout === '9x16') return true;
+  if (forcedLayout === '16x9') return false;
+  return isAndroidUA || (isTouchDevice && innerHeight >= innerWidth);
+}
+
+function updateViewportSize() {
+  const portraitMode = isAndroid9x16();
+  document.body.classList.toggle('android-9x16', portraitMode);
+  const frameDesktop = portraitMode && innerWidth > innerHeight;
+  document.body.classList.toggle('android-frame', frameDesktop);
+
+  const vpW = frameDesktop ? Math.min(innerWidth, Math.round((innerHeight * 9) / 16)) : innerWidth;
+  const vpH = innerHeight;
+  if (frameDesktop) {
+    document.documentElement.style.setProperty('--vp-w', `${vpW}px`);
+    document.documentElement.style.setProperty('--vp-h', `${vpH}px`);
+  } else {
+    document.documentElement.style.removeProperty('--vp-w');
+    document.documentElement.style.removeProperty('--vp-h');
+  }
+
+  const aspect = Math.max(0.35, vpW / Math.max(1, vpH));
+  const refAspect = 1.12;
+  const baseTan = Math.tan(THREE.MathUtils.degToRad(19));
+  camera.fov = aspect < refAspect
+    ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((baseTan * refAspect) / Math.max(aspect, 0.42))), 38, 62)
+    : 38;
+  camera.aspect = aspect;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+  renderer.setSize(vpW, vpH);
+
+  const modeBtn = document.getElementById('mode-btn');
+  if (modeBtn) {
+    modeBtn.textContent = portraitMode ? '16:9' : '9:16';
+    modeBtn.classList.toggle('active-mode', portraitMode);
+  }
+}
+
+addEventListener('resize', updateViewportSize);
+updateViewportSize();
 
 const input = new Input();
 const ui = new UI();
@@ -42,10 +85,14 @@ const audio = new AudioEngine();
 
 // ---------- screen helpers ----------
 const screens = ['loading', 'title', 'controls', 'select', 'stage', 'vs', 'pause', 'victory'];
+function syncFightBodyClass(inFight) {
+  document.body.classList.toggle('in-fight', Boolean(inFight));
+}
 function showScreen(name) {
   for (const s of screens) {
     document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
   }
+  syncFightBodyClass(false);
 }
 function hideScreens() { for (const s of screens) document.getElementById(`screen-${s}`).classList.add('hidden'); }
 
@@ -165,7 +212,9 @@ function refreshSelect() {
   document.getElementById('sel-specials-p1').innerHTML = (c1.specials || []).map((s) => `<span>${s}</span>`).join('');
   document.getElementById('select-info-p1').style.setProperty('--accent', c1.accent);
   const showP2 = app.mode === 'versus' && app.selectPhase === 1;
-  document.getElementById('select-info-p2').style.visibility = showP2 ? 'visible' : 'hidden';
+  const p2Info = document.getElementById('select-info-p2');
+  p2Info.style.visibility = showP2 ? 'visible' : 'hidden';
+  p2Info.style.display = (isAndroid9x16() && !showP2) ? 'none' : '';
   if (showP2) {
     const c2 = ROSTER[app.p2Pick];
     document.getElementById('sel-name-p2').textContent = c2.name;
@@ -212,6 +261,7 @@ async function startMatch() {
   app.session.onMatchEnd = onMatchEnd;
   await app.session.load();
   app.state = 'fight';
+  syncFightBodyClass(true);
   audio.startMusic();
 }
 
@@ -397,6 +447,7 @@ function resumeFight() {
   app.session.paused = false;
   hideScreens();
   app.state = 'fight';
+  syncFightBodyClass(true);
 }
 
 function backToTitle() {
@@ -451,8 +502,10 @@ function tick() {
   } else {
     // ambient camera for menus
     const t = performance.now() / 1000;
-    camera.position.set(Math.sin(t * 0.12) * 2.6, 1.5 + Math.sin(t * 0.2) * 0.1, 4.4 + Math.cos(t * 0.15) * 0.4);
-    camera.lookAt(0, 1.1, 0);
+    const zBase = camera.aspect < 1 ? 5.25 : 4.4;
+    const lookY = camera.aspect < 1 ? 0.85 : 1.1;
+    camera.position.set(Math.sin(t * 0.12) * 2.4, 1.45 + Math.sin(t * 0.2) * 0.1, zBase + Math.cos(t * 0.15) * 0.35);
+    camera.lookAt(0, lookY, 0);
     if (app.previewModel) app.previewModel.mixer.update(dt);
     fx.update(dt, null);
   }
@@ -468,10 +521,7 @@ function tick() {
   renderer.render(scene, camera);
 }
 
-// ---------- mobile fullscreen, landscape lock & touch controls ----------
-const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
-if (isTouchDevice) document.body.classList.add('is-touch');
-
+// ---------- mobile fullscreen, 9:16 Android mode & touch controls ----------
 async function enterMobileFullscreen() {
   try {
     const el = document.documentElement;
@@ -480,7 +530,8 @@ async function enterMobileFullscreen() {
       else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
     }
     if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock('landscape').catch(() => {});
+      const targetOrient = isAndroid9x16() ? 'portrait' : 'landscape';
+      await screen.orientation.lock(targetOrient).catch(() => {});
     }
   } catch {
     // browsers block fullscreen/orientation lock outside user gestures
@@ -488,8 +539,13 @@ async function enterMobileFullscreen() {
 }
 
 function checkMobileOrientation() {
+  updateViewportSize();
   const ov = document.getElementById('rotate-overlay');
   if (!ov) return;
+  if (isAndroid9x16()) {
+    ov.classList.add('hidden');
+    return;
+  }
   const portrait = window.innerHeight > window.innerWidth;
   ov.classList.toggle('hidden', !(isTouchDevice && portrait));
 }
@@ -497,6 +553,12 @@ window.addEventListener('resize', checkMobileOrientation);
 window.addEventListener('orientationchange', checkMobileOrientation);
 checkMobileOrientation();
 
+document.getElementById('mode-btn')?.addEventListener('click', () => {
+  audio.resume();
+  forcedLayout = isAndroid9x16() ? '16x9' : '9x16';
+  checkMobileOrientation();
+  if (app.state === 'select') refreshSelect();
+});
 document.getElementById('fs-btn')?.addEventListener('click', () => { audio.resume(); enterMobileFullscreen(); });
 document.getElementById('rotate-fs-btn')?.addEventListener('click', async () => {
   audio.resume();
@@ -506,6 +568,13 @@ document.getElementById('rotate-fs-btn')?.addEventListener('click', async () => 
 if (isTouchDevice) {
   window.addEventListener('pointerdown', () => enterMobileFullscreen(), { once: true, passive: true });
 }
+
+document.getElementById('select-confirm-btn')?.addEventListener('click', () => {
+  if (app.state === 'select') dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+});
+document.getElementById('touch-pause-btn')?.addEventListener('click', () => {
+  if (app.state === 'fight') dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+});
 
 // Tap support for menus, character select, and stage select
 const pressStartEl = document.querySelector('#screen-title .press-start');
@@ -560,24 +629,60 @@ document.getElementById('screen-controls')?.addEventListener('click', () => {
 });
 
 // Virtual touch buttons -> synthetic keyboard events for Input
-document.querySelectorAll('#touch-controls .tc-btn').forEach((btn) => {
-  const key = btn.dataset.key;
-  const code = key === ' ' ? 'Space' : undefined;
+function bindTouchKeyButton(btn, resolveKey) {
+  let activeKey = null;
+  let activePtr = null;
   const down = (e) => {
     e.preventDefault();
     audio.resume();
+    if (activePtr !== null) return;
+    activePtr = e.pointerId;
+    btn.setPointerCapture?.(e.pointerId);
+    activeKey = typeof resolveKey === 'function' ? resolveKey() : resolveKey;
+    const code = activeKey === ' ' ? 'Space' : undefined;
     btn.classList.add('active');
-    dispatchEvent(new KeyboardEvent('keydown', { key, code }));
+    dispatchEvent(new KeyboardEvent('keydown', { key: activeKey, code }));
   };
   const up = (e) => {
+    if (activePtr !== null && e.pointerId !== undefined && e.pointerId !== activePtr) return;
     e.preventDefault();
     btn.classList.remove('active');
-    dispatchEvent(new KeyboardEvent('keyup', { key, code }));
+    if (activeKey !== null) {
+      const code = activeKey === ' ' ? 'Space' : undefined;
+      dispatchEvent(new KeyboardEvent('keyup', { key: activeKey, code }));
+    }
+    activePtr = null;
+    activeKey = null;
   };
   btn.addEventListener('pointerdown', down);
   btn.addEventListener('pointerup', up);
   btn.addEventListener('pointercancel', up);
-  btn.addEventListener('pointerleave', up);
+}
+
+document.querySelectorAll('#touch-controls .tc-btn').forEach((btn) => {
+  bindTouchKeyButton(btn, btn.dataset.key);
+});
+
+// Android 9:16 touch controls: simple D-pad (◀ ▼ ▶) + 4 buttons (Golpe, Patada, Brinco, Especial)
+document.querySelectorAll('#touch-controls-android .tca-dir').forEach((btn) => {
+  bindTouchKeyButton(btn, btn.dataset.key);
+});
+
+let punchAlt = 0;
+let kickAlt = 0;
+let specAlt = 0;
+document.querySelectorAll('#touch-controls-android .tca-act').forEach((btn) => {
+  const act = btn.dataset.action;
+  bindTouchKeyButton(btn, () => {
+    if (act === 'punch') return (punchAlt++ % 2 === 0) ? 'u' : 'i';
+    if (act === 'kick') return (kickAlt++ % 2 === 0) ? 'j' : 'k';
+    if (act === 'jump') return 'w';
+    if (act === 'especial') {
+      if (app.session?.f1?.getSuperTier?.()) return ' ';
+      return (specAlt++ % 2 === 0) ? 'o' : 'l';
+    }
+    return 'u';
+  });
 });
 
 // debug handle (used by automated tests)

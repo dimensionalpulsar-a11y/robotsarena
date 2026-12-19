@@ -10,6 +10,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg);
 body { font-family: var(--font-body); color: #eee; user-select: none; }
 
 #app, #app canvas { position: fixed; inset: 0; display: block; }
+#app canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #vignette {
   position: fixed; inset: 0; pointer-events: none; z-index: 5;
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
@@ -292,4 +293,183 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
   .portrait { width: 46px; height: 46px; }
   .hud-timer { font-size: 1.9rem; }
   .logo { font-size: clamp(2.4rem, 9vw, 4.4rem); }
+}
+
+/* ---------- utility pills & pause ---------- */
+.top-utility-pills {
+  position: fixed; bottom: 10px; right: 155px; z-index: 10000;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.util-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(10,12,18,0.68); border: 1px solid rgba(255,255,255,0.16);
+  color: rgba(255,255,255,0.82); font-size: 11px; font-weight: 700;
+  font-family: system-ui, -apple-system, sans-serif; cursor: pointer;
+  backdrop-filter: blur(4px); pointer-events: auto;
+}
+.util-pill.active-mode { border-color: #00d4ff; color: #00d4ff; }
+.copyright-pill {
+  position: fixed; bottom: 10px; right: 14px; z-index: 10000;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(10,12,18,0.68); border: 1px solid rgba(255,255,255,0.16);
+  color: rgba(255,255,255,0.82); font-size: 11px;
+  font-family: system-ui, -apple-system, sans-serif; text-decoration: none;
+  letter-spacing: 0.04em; backdrop-filter: blur(4px);
+  transition: border-color .15s, color .15s; pointer-events: auto;
+}
+.copyright-pill:hover { border-color: #00d4ff; color: #fff; }
+
+.touch-pause-btn {
+  display: none; position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; padding: 3px 12px; border-radius: 999px;
+  background: rgba(10,14,22,0.58); border: 1px solid rgba(255,255,255,0.22);
+  color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 700;
+  pointer-events: auto; cursor: pointer; backdrop-filter: blur(4px);
+}
+.is-touch .touch-pause-btn, body.android-9x16 .touch-pause-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+.mobile-confirm-btn {
+  display: none;
+  margin-top: 10px; padding: 10px 26px; border-radius: 999px;
+  background: linear-gradient(180deg, #00d4ff, #0284c7);
+  border: 1px solid rgba(255,255,255,0.45); color: #051019;
+  font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.14em;
+  cursor: pointer; pointer-events: auto; box-shadow: 0 4px 18px rgba(0,212,255,0.4);
+}
+body.android-9x16 .mobile-confirm-btn,
+body.is-touch .mobile-confirm-btn { display: inline-block; }
+
+/* ---------- Android 9:16 Version (4 Action Buttons + Simple D-Pad) ---------- */
+.touch-controls-android {
+  display: none;
+  position: absolute;
+  left: 0; right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 0 12px;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 9998;
+}
+body.android-9x16 .touch-controls-android { display: flex; }
+body.android-9x16 .touch-controls,
+body.android-9x16 .hud-controls-bar { display: none !important; }
+
+.tca-left {
+  display: flex; align-items: center; gap: 7px;
+  pointer-events: auto; padding-bottom: 6px;
+}
+.tca-dir {
+  width: 52px; height: 54px; border-radius: 14px;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  background: rgba(12,16,26,0.62); color: #fff;
+  font-size: 18px; font-weight: 800; backdrop-filter: blur(6px);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+.tca-dir:active, .tca-dir.active {
+  background: rgba(0,212,255,0.45); border-color: #00d4ff; transform: scale(0.93);
+}
+
+.tca-right {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  pointer-events: auto;
+}
+.tca-act {
+  width: 72px; height: 52px; border-radius: 14px;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  background: rgba(14,18,28,0.68); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  backdrop-filter: blur(6px); cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  transition: transform .08s, background .12s, border-color .12s;
+}
+.tca-act span { font-size: 16px; line-height: 1; }
+.tca-act small { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; opacity: 0.92; }
+.tca-punch { border-color: rgba(239,68,68,0.65); background: rgba(127,29,29,0.45); }
+.tca-kick { border-color: rgba(56,189,248,0.65); background: rgba(12,74,110,0.45); }
+.tca-jump { border-color: rgba(16,185,129,0.65); background: rgba(6,78,59,0.45); }
+.tca-especial { border-color: rgba(245,158,11,0.75); background: rgba(120,53,15,0.48); color: #fde68a; }
+.tca-especial.super-ready {
+  border-color: #fc3; background: linear-gradient(180deg, rgba(250,204,21,0.62), rgba(202,138,4,0.72));
+  color: #fff; box-shadow: 0 0 18px rgba(250,204,21,0.65);
+  animation: meterpulse 0.55s infinite alternate;
+}
+.tca-act:active, .tca-act.active { transform: scale(0.92); filter: brightness(1.35); }
+
+/* Desktop 9:16 preview frame when ?android=1 is active on wide screen */
+body.android-frame #app,
+body.android-frame #vignette,
+body.android-frame #screenflash,
+body.android-frame #ui {
+  width: var(--vp-w, 405px);
+  height: var(--vp-h, 720px);
+  left: 50%; right: auto; top: 50%; bottom: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 0 60px rgba(0,0,0,0.95);
+}
+
+/* Portrait 9:16 UI responsiveness */
+body.android-9x16 #screen-loading .loadbar { width: min(80vw, 290px); }
+body.android-9x16 .logo-small { font-size: 2.3rem; }
+body.android-9x16 .title-center { margin-top: -10vh; padding: 0 12px; width: 100%; }
+body.android-9x16 .logo { font-size: clamp(2.6rem, 13.5vw, 4.2rem); }
+body.android-9x16 .tagline { font-size: 0.7rem; letter-spacing: 0.28em; text-indent: 0.28em; margin: 0.5rem 0 1.8rem; }
+body.android-9x16 .press-start { font-size: 1.15rem; letter-spacing: 0.2em; }
+body.android-9x16 .title-credit { font-size: 0.55rem; bottom: 44px; padding: 0 12px; line-height: 1.35; }
+body.android-9x16 .panel { padding: 1.4rem 1.1rem; width: 92%; max-width: 92%; max-height: 84%; overflow-y: auto; }
+body.android-9x16 .panel h2 { font-size: 1.9rem; margin-bottom: 0.9rem; }
+body.android-9x16 .controls-grid { grid-template-columns: 1fr; gap: 0.9rem; margin: 0.6rem 0 1rem; }
+
+body.android-9x16 #screen-select { padding-top: 18px; justify-content: flex-start; }
+body.android-9x16 .select-heading { font-size: 1.35rem; letter-spacing: 0.14em; }
+body.android-9x16 .select-layout { flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; width: 94%; }
+body.android-9x16 .select-grid { grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 330px; gap: 7px; }
+body.android-9x16 .cell { aspect-ratio: 0.96; }
+body.android-9x16 .cell span { font-size: 0.68rem; }
+body.android-9x16 .select-info {
+  width: 100%; max-width: 330px; padding: 8px 12px; text-align: center !important;
+  background: rgba(8,10,18,0.74); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+}
+body.android-9x16 .sel-name { font-size: 1.45rem; }
+body.android-9x16 .sel-title { font-size: 0.58rem; letter-spacing: 0.14em; margin: 0.1rem 0 0.3rem; }
+body.android-9x16 .sel-desc { font-size: 0.68rem; line-height: 1.3; }
+body.android-9x16 .sel-stats { margin-top: 5px; gap: 3px; }
+body.android-9x16 .stat-row { font-size: 0.58rem; }
+body.android-9x16 .sel-specials,
+body.android-9x16 .select-hint { display: none; }
+
+body.android-9x16 .stage-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 90%; max-width: 340px; margin-top: 16px; }
+body.android-9x16 .stage-thumb { width: 100%; }
+body.android-9x16 .stage-name { font-size: 0.85rem; margin-top: 0.4rem; }
+
+body.android-9x16 .vs-wrap { gap: 8px; padding: 0 10px; }
+body.android-9x16 .vs-portrait { width: 34vw; max-width: 140px; }
+body.android-9x16 .vs-badge { font-size: 3.1rem; }
+body.android-9x16 .vs-name { font-size: 1.25rem; }
+body.android-9x16 .vs-stage { bottom: 12vh; font-size: 0.9rem; letter-spacing: 0.3em; }
+
+body.android-9x16 .hud-top { top: max(10px, env(safe-area-inset-top)); padding: 0 10px; gap: 6px; }
+body.android-9x16 .hud-side { max-width: 44%; gap: 4px; }
+body.android-9x16 .portrait { width: 34px; min-width: 34px; }
+body.android-9x16 .healthwrap { height: 15px; }
+body.android-9x16 .meterwrap { height: 6px; }
+body.android-9x16 .nameline { font-size: 0.68rem; letter-spacing: 0.08em; }
+body.android-9x16 .hud-timer { font-size: 1.85rem; width: 40px; }
+body.android-9x16 .combo { top: 14vh; font-size: 1.6rem; }
+body.android-9x16 .banner { top: 31vh; font-size: clamp(2.1rem, 12vw, 3.8rem); }
+
+body.android-9x16.in-fight .top-utility-pills { bottom: auto; top: 68px; right: 10px; }
+body.android-9x16.in-fight .copyright-pill { display: none; }
+body.android-9x16 .top-utility-pills { right: 145px; }
+
+@media (max-width: 375px) {
+  .tca-dir { width: 45px; height: 48px; font-size: 16px; }
+  .tca-act { width: 64px; height: 46px; }
 }
