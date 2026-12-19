@@ -206,18 +206,25 @@
         </div>
       </div>
     </div>
-    <!-- Android 9:16 Portrait Touch Controls: D-pad (◀ ▼ ▶) + 4 Buttons (Golpe, Patada, Brinco, Especial) -->
+    <!-- Android 9:16 Portrait Touch Controls: Round D-Pad (Q W E / ◀ ▼ ▶) + Radial 4 Spheres -->
     <div id="touch-controls-android" class="touch-controls-android">
       <div class="tca-left">
-        <button class="tca-dir" data-key="a" aria-label="Izquierda">◀</button>
-        <button class="tca-dir" data-key="s" aria-label="Agacharse">▼</button>
-        <button class="tca-dir" data-key="d" aria-label="Derecha">▶</button>
+        <div class="tca-row">
+          <button class="tca-dir tca-sm" data-key="q" aria-label="Esquiva Q">Q</button>
+          <button class="tca-dir" data-key="w" aria-label="Arriba / Salto W">▲</button>
+          <button class="tca-dir tca-sm" data-key="e" aria-label="Esquiva E">E</button>
+        </div>
+        <div class="tca-row">
+          <button class="tca-dir" data-key="a" aria-label="Izquierda">◀</button>
+          <button class="tca-dir" data-key="s" aria-label="Agacharse">▼</button>
+          <button class="tca-dir" data-key="d" aria-label="Derecha">▶</button>
+        </div>
       </div>
       <div class="tca-right">
-        <button class="tca-act tca-punch" data-action="punch"><span>👊</span><small>GOLPE</small></button>
-        <button class="tca-act tca-jump" data-action="jump"><span>⬆</span><small>BRINCO</small></button>
         <button class="tca-act tca-kick" data-action="kick"><span>🦵</span><small>PATADA</small></button>
-        <button class="tca-act tca-especial" id="btn-android-especial" data-action="especial"><span>⚡</span><small>ESPECIAL</small></button>
+        <button class="tca-act tca-punch" data-action="punch"><span>👊</span><small>PUÑO</small></button>
+        <button class="tca-act tca-jump" data-action="jump"><span>⬆</span><small>BRINCO</small></button>
+        <button class="tca-act tca-especial" id="btn-android-especial" data-action="especial"><span>⚡</span><small>ESP</small></button>
       </div>
     </div>
   </div>

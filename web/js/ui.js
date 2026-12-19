@@ -13,6 +13,7 @@ export class UI {
     document.getElementById('p2-name').textContent = f2.cfg.name;
     document.getElementById('p1-portrait').style.backgroundImage = `url(assets/portraits/${f1.cfg.id}.webp?v=6)`;
     document.getElementById('p2-portrait').style.backgroundImage = `url(assets/portraits/${f2.cfg.id}.webp?v=6)`;
+    document.getElementById('touch-controls-android')?.classList.toggle('mecha-primary', f1.cfg.id === 'mecha');
     this.updateHealth(f1, f2, true);
     this.updateMeters(f1, f2);
     this.updateRounds(f1, f2);
@@ -42,13 +43,15 @@ export class UI {
       el.style.width = pct + '%';
       el.classList.toggle('full', f.meter >= 33);
     }
+    const ready = f1.meter >= 33;
     const espBtn = document.getElementById('btn-android-especial');
     if (espBtn) {
-      const ready = f1.meter >= 33;
       espBtn.classList.toggle('super-ready', ready);
       const lbl = espBtn.querySelector('small');
-      if (lbl) lbl.textContent = ready ? 'SUPER!' : 'ESPECIAL';
+      if (lbl) lbl.textContent = ready ? 'SUPER' : 'ESP';
     }
+    const landSuper = document.querySelector('#touch-controls .tc-super');
+    if (landSuper) landSuper.classList.toggle('super-ready', ready);
   }
 
   updateRounds(f1, f2) {

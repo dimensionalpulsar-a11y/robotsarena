@@ -343,13 +343,13 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
 body.android-9x16 .mobile-confirm-btn,
 body.is-touch .mobile-confirm-btn { display: inline-block; }
 
-/* ---------- Android 9:16 Version (4 Action Buttons + Simple D-Pad) ---------- */
+/* ---------- Android 9:16 Version (Round D-Pad Q/W/E + Radial 4 Round Spheres) ---------- */
 .touch-controls-android {
   display: none;
   position: absolute;
   left: 0; right: 0;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  padding: 0 12px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  padding: 0 10px;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
@@ -360,47 +360,95 @@ body.android-9x16 .touch-controls,
 body.android-9x16 .hud-controls-bar { display: none !important; }
 
 .tca-left {
-  display: flex; align-items: center; gap: 7px;
-  pointer-events: auto; padding-bottom: 6px;
+  display: flex; flex-direction: column; gap: 6px;
+  pointer-events: auto; padding-bottom: 4px;
 }
+.tca-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .tca-dir {
-  width: 52px; height: 54px; border-radius: 14px;
-  border: 1.5px solid rgba(255,255,255,0.28);
+  width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(255,255,255,0.3);
   background: rgba(12,16,26,0.62); color: #fff;
-  font-size: 18px; font-weight: 800; backdrop-filter: blur(6px);
+  font-size: 16px; font-weight: 800; backdrop-filter: blur(6px);
   touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 4px 12px rgba(0,0,0,0.45);
 }
+.tca-dir.tca-sm { width: 40px; height: 40px; font-size: 12px; opacity: 0.9; }
 .tca-dir:active, .tca-dir.active {
-  background: rgba(0,212,255,0.45); border-color: #00d4ff; transform: scale(0.93);
+  background: rgba(0,212,255,0.48); border-color: #00d4ff; transform: scale(0.91);
 }
 
 .tca-right {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-  pointer-events: auto;
+  position: relative; width: 148px; height: 148px;
+  pointer-events: auto; flex-shrink: 0;
 }
 .tca-act {
-  width: 72px; height: 52px; border-radius: 14px;
-  border: 1.5px solid rgba(255,255,255,0.28);
-  background: rgba(14,18,28,0.68); color: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  position: absolute; width: 46px; height: 46px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.32);
+  background: rgba(14,18,28,0.72); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   backdrop-filter: blur(6px); cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.52);
   transition: transform .08s, background .12s, border-color .12s;
 }
-.tca-act span { font-size: 16px; line-height: 1; }
-.tca-act small { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; opacity: 0.92; }
-.tca-punch { border-color: rgba(239,68,68,0.65); background: rgba(127,29,29,0.45); }
-.tca-kick { border-color: rgba(56,189,248,0.65); background: rgba(12,74,110,0.45); }
-.tca-jump { border-color: rgba(16,185,129,0.65); background: rgba(6,78,59,0.45); }
-.tca-especial { border-color: rgba(245,158,11,0.75); background: rgba(120,53,15,0.48); color: #fde68a; }
-.tca-especial.super-ready {
-  border-color: #fc3; background: linear-gradient(180deg, rgba(250,204,21,0.62), rgba(202,138,4,0.72));
-  color: #fff; box-shadow: 0 0 18px rgba(250,204,21,0.65);
-  animation: meterpulse 0.55s infinite alternate;
+.tca-act span { font-size: 14px; line-height: 1.05; }
+.tca-act small { font-size: 7.5px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.95; }
+
+/* Default radial arc: PATADA as central main sphere, 3 smaller spheres around it */
+.tca-kick {
+  right: 4px; bottom: 4px; width: 70px; height: 70px;
+  border-color: rgba(56,189,248,0.75); background: rgba(12,74,110,0.52);
 }
-.tca-act:active, .tca-act.active { transform: scale(0.92); filter: brightness(1.35); }
+.tca-kick span { font-size: 21px; }
+.tca-kick small { font-size: 9px; }
+
+.tca-punch {
+  right: 92px; bottom: 16px;
+  border-color: rgba(239,68,68,0.75); background: rgba(127,29,29,0.52);
+}
+.tca-jump {
+  right: 70px; bottom: 70px;
+  border-color: rgba(16,185,129,0.75); background: rgba(6,78,59,0.52);
+}
+.tca-especial {
+  right: 16px; bottom: 92px;
+  border-color: rgba(245,158,11,0.75); background: rgba(120,53,15,0.52); color: #fde68a;
+}
+
+/* MECHA radial swap: PUÑO (GOLPE) becomes central main sphere, PATADA moves to outer arc */
+.touch-controls-android.mecha-primary .tca-punch {
+  right: 4px; bottom: 4px; width: 70px; height: 70px;
+}
+.touch-controls-android.mecha-primary .tca-punch span { font-size: 21px; }
+.touch-controls-android.mecha-primary .tca-punch small { font-size: 9px; }
+.touch-controls-android.mecha-primary .tca-kick {
+  right: 92px; bottom: 16px; width: 46px; height: 46px;
+}
+.touch-controls-android.mecha-primary .tca-kick span { font-size: 14px; }
+.touch-controls-android.mecha-primary .tca-kick small { font-size: 7.5px; }
+
+@keyframes especialBlink {
+  0%, 100% {
+    background: linear-gradient(180deg, rgba(250,204,21,0.9), rgba(202,138,4,0.92));
+    border-color: #fff;
+    color: #111;
+    box-shadow: 0 0 22px rgba(255,215,64,0.95), 0 0 8px #fff;
+    transform: scale(1.08);
+  }
+  50% {
+    background: rgba(140,65,10,0.45);
+    border-color: #fbbf24;
+    color: #fef08a;
+    box-shadow: 0 0 6px rgba(250,204,21,0.45);
+    transform: scale(0.98);
+  }
+}
+.tca-especial.super-ready,
+.tc-super.super-ready {
+  animation: especialBlink 0.55s ease-in-out infinite !important;
+}
+.tca-act:active, .tca-act.active { transform: scale(0.9); filter: brightness(1.35); }
 
 /* Desktop 9:16 preview frame when ?android=1 is active on wide screen */
 body.android-frame #app,
@@ -475,6 +523,7 @@ body.android-9x16.in-fight .copyright-pill { display: none; }
 body.android-9x16 .top-utility-pills { right: 145px; }
 
 @media (max-width: 375px) {
-  .tca-dir { width: 45px; height: 48px; font-size: 16px; }
-  .tca-act { width: 64px; height: 46px; }
+  .tca-dir { width: 40px; height: 40px; font-size: 14px; }
+  .tca-dir.tca-sm { width: 36px; height: 36px; font-size: 11px; }
+  .tca-right { transform: scale(0.9); transform-origin: bottom right; }
 }
