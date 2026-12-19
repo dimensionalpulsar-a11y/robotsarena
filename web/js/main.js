@@ -518,9 +518,11 @@ function tick() {
   } else {
     // ambient camera for menus
     const t = performance.now() / 1000;
-    const zBase = camera.aspect < 1 ? 5.25 : 4.4;
-    const lookY = camera.aspect < 1 ? 0.85 : 1.1;
-    camera.position.set(Math.sin(t * 0.12) * 2.4, 1.45 + Math.sin(t * 0.2) * 0.1, zBase + Math.cos(t * 0.15) * 0.35);
+    const isSelectLandscapeMobile = app.state === 'select' && !isAndroid9x16() && (isTouchDevice || innerHeight <= 640);
+    const zBase = camera.aspect < 1 ? 5.25 : (isSelectLandscapeMobile ? 5.85 : 4.4);
+    const lookY = camera.aspect < 1 ? 0.85 : (isSelectLandscapeMobile ? 1.38 : 1.1);
+    const camY = isSelectLandscapeMobile ? 1.62 : 1.45;
+    camera.position.set(Math.sin(t * 0.12) * 2.4, camY + Math.sin(t * 0.2) * 0.1, zBase + Math.cos(t * 0.15) * 0.35);
     camera.lookAt(0, lookY, 0);
     if (app.previewModel) app.previewModel.mixer.update(dt);
     fx.update(dt, null);

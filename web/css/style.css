@@ -282,26 +282,48 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
   font-size: 13px; letter-spacing: 0.08em; cursor: pointer;
 }
 
-@media (max-height: 560px) {
-  #screen-select { padding-top: 10px; }
-  .select-heading { font-size: 1.25rem; }
+@media (max-height: 640px) and (orientation: landscape), (max-height: 560px) {
+  #screen-select { padding-top: 8px; }
+  .select-heading { font-size: 1.1rem; letter-spacing: 0.16em; }
   .select-layout { flex-direction: row; align-items: flex-start; margin-top: 6px; gap: 10px; }
-  .select-grid { grid-template-columns: repeat(6, minmax(46px, 68px)); gap: 5px; }
-  .select-info { width: 175px; padding-top: 0; text-align: left !important; }
+  .select-grid { grid-template-columns: repeat(6, minmax(42px, 58px)); gap: 5px; }
+  .cell span { font-size: 0.62rem; padding: 2px 1px; }
+  .cell span small { display: none; }
+  .select-info { width: 170px; padding-top: 0; text-align: left !important; }
   .select-info.right { text-align: right !important; }
-  .sel-name { font-size: 1.35rem; }
-  .sel-title { font-size: 0.56rem; margin: 0.05rem 0 0.25rem; letter-spacing: 0.14em; }
+  .sel-name { font-size: 1.2rem; }
+  .sel-title { font-size: 0.52rem; margin: 0.05rem 0 0.2rem; letter-spacing: 0.12em; }
   .sel-desc, .sel-specials, .select-hint { display: none; }
-  .sel-stats { margin-top: 4px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 8px; }
-  .stat-row { font-size: 0.54rem; gap: 4px; }
-  .stat-row span { width: 50px; }
-  .stat-bar { height: 5px; }
-  .mobile-confirm-btn { margin-top: 6px; padding: 8px 22px; font-size: 0.95rem; position: relative; z-index: 20; }
+  .sel-stats { margin-top: 3px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 8px; }
+  .stat-row { font-size: 0.52rem; gap: 4px; }
+  .stat-row span { width: 46px; }
+  .stat-bar { height: 4px; }
+  .mobile-confirm-btn { margin-top: 6px; padding: 7px 20px; font-size: 0.9rem; position: relative; z-index: 20; }
   .hud-top { padding: 8px 3vw 0; }
-  .portrait { width: 46px; height: 46px; }
+  .portrait { width: 44px; height: 44px; }
   .hud-timer { font-size: 1.9rem; }
   .logo { font-size: clamp(2.4rem, 9vw, 4.4rem); }
 }
+
+/* Also ensure compact select UI on Android/touch 16:9 regardless of reported CSS viewport height */
+body.is-touch:not(.android-9x16) #screen-select { padding-top: 8px; }
+body.is-touch:not(.android-9x16) .select-heading { font-size: 1.1rem; letter-spacing: 0.16em; }
+body.is-touch:not(.android-9x16) .select-layout { flex-direction: row; align-items: flex-start; margin-top: 6px; gap: 10px; }
+body.is-touch:not(.android-9x16) .select-grid { grid-template-columns: repeat(6, minmax(42px, 58px)); gap: 5px; }
+body.is-touch:not(.android-9x16) .cell span { font-size: 0.62rem; padding: 2px 1px; }
+body.is-touch:not(.android-9x16) .cell span small { display: none; }
+body.is-touch:not(.android-9x16) .select-info { width: 170px; padding-top: 0; text-align: left !important; }
+body.is-touch:not(.android-9x16) .select-info.right { text-align: right !important; }
+body.is-touch:not(.android-9x16) .sel-name { font-size: 1.2rem; }
+body.is-touch:not(.android-9x16) .sel-title { font-size: 0.52rem; margin: 0.05rem 0 0.2rem; letter-spacing: 0.12em; }
+body.is-touch:not(.android-9x16) .sel-desc,
+body.is-touch:not(.android-9x16) .sel-specials,
+body.is-touch:not(.android-9x16) .select-hint { display: none; }
+body.is-touch:not(.android-9x16) .sel-stats { margin-top: 3px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 8px; }
+body.is-touch:not(.android-9x16) .stat-row { font-size: 0.52rem; gap: 4px; }
+body.is-touch:not(.android-9x16) .stat-row span { width: 46px; }
+body.is-touch:not(.android-9x16) .stat-bar { height: 4px; }
+body.is-touch:not(.android-9x16) .mobile-confirm-btn { margin-top: 6px; padding: 7px 20px; font-size: 0.9rem; position: relative; z-index: 20; }
 
 /* ---------- utility pills & pause ---------- */
 .top-utility-pills {
