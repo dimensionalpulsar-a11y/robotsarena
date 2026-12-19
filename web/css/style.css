@@ -245,10 +245,11 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
   z-index: 9998;
 }
 @media (pointer: coarse) {
-  .touch-controls { display: flex; }
-  .hud-controls-bar { display: none !important; }
+  .touch-controls-android { display: flex; }
+  .touch-controls, .hud-controls-bar { display: none !important; }
 }
-.is-touch .touch-controls { display: flex; }
+.is-touch .touch-controls-android { display: flex; }
+.is-touch .touch-controls,
 .is-touch .hud-controls-bar { display: none !important; }
 
 .tc-left, .tc-right { display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
@@ -379,13 +380,13 @@ body.is-touch .mobile-confirm-btn { display: inline-block; }
   position: absolute;
   left: 0; right: 0;
   bottom: max(16px, env(safe-area-inset-bottom));
-  padding: 0 10px;
+  padding: 0 20px;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
   z-index: 9998;
 }
-body.android-9x16 .touch-controls-android { display: flex; }
+body.android-9x16 .touch-controls-android { display: flex; padding: 0 10px; }
 body.android-9x16 .touch-controls,
 body.android-9x16 .hud-controls-bar { display: none !important; }
 
@@ -551,8 +552,10 @@ body.android-9x16 .hud-timer { font-size: 1.85rem; width: 40px; }
 body.android-9x16 .combo { top: 14vh; font-size: 1.6rem; }
 body.android-9x16 .banner { top: 31vh; font-size: clamp(2.1rem, 12vw, 3.8rem); }
 
-body.android-9x16.in-fight .top-utility-pills { bottom: auto; top: 68px; right: 10px; }
-body.android-9x16.in-fight .copyright-pill { display: none; }
+body.android-9x16.in-fight .top-utility-pills,
+body.is-touch.in-fight .top-utility-pills { bottom: auto; top: 68px; right: 10px; }
+body.android-9x16.in-fight .copyright-pill,
+body.is-touch.in-fight .copyright-pill { display: none; }
 body.android-9x16 .top-utility-pills { right: 145px; }
 
 @media (max-width: 375px) {
