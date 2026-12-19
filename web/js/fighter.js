@@ -76,8 +76,10 @@ export class Fighter {
       else if (n.endsWith('head')) this.bones.head = o;
       else if (n.endsWith('leftupleg')) this.bones.leftUpLeg = o;
       else if (n.endsWith('leftleg')) this.bones.leftLeg = o;
+      else if (n.endsWith('leftfoot')) this.bones.leftFoot = o;
       else if (n.endsWith('rightupleg')) this.bones.rightUpLeg = o;
       else if (n.endsWith('rightleg')) this.bones.rightLeg = o;
+      else if (n.endsWith('rightfoot')) this.bones.rightFoot = o;
       else if (n.endsWith('leftarm')) this.bones.leftArm = o;
       else if (n.endsWith('leftforearm')) this.bones.leftForeArm = o;
       else if (n.endsWith('rightarm')) this.bones.rightArm = o;
@@ -286,6 +288,7 @@ export class Fighter {
     if (!cur) return null;
     const legMoves = ['kick_front', 'kick_round', 'sweep', 'teep', 'body_kick', 'knee'];
     const isLegReq = legMoves.includes(requested);
+    if (isLegReq && (this.crouching || requested === 'sweep')) return 'sweep';
     const pool = isLegReq ? (this.kit?.legPool || legMoves) : (this.kit?.armPool || ['jab', 'cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'uppercut']);
     const choices = pool.filter((m) => m !== cur && MOVES[m]);
     if (!choices.length) return null;
@@ -738,28 +741,40 @@ export class Fighter {
     if (this.state !== S.FROZEN) this.mixer.update(dt); // frozen/KO = no idle breathing animation
 
     // Smooth procedural Crouch (S), Low-Kick leg extension (sweep), and High Guard (walking back / blocking)
-    const isSweep = this.state === S.ATTACK && this.move?.name === 'sweep';
-    const wantCrouch = ((this.crouching || this.state === S.CROUCH || isSweep) && this.y <= 0.05 && this.state !== S.KO) ? 1 : 0;
+    const isCrouchKick = this.state === S.ATTACK && (this.move?.name === 'sweep'
+      || (this.crouching && ['kick_front', 'kick_round', 'teep', 'body_kick', 'knee'].includes(this.move?.name)));
+    const wantCrouch = ((this.crouching || this.state === S.CROUCH || isCrouchKick) && this.y <= 0.05 && this.state !== S.KO) ? 1 : 0;
     const wantGuard = (this.blocking || this.state === S.BLOCK) && ![S.ATTACK, S.HIT, S.KO, S.DOWN].includes(this.state) ? 1 : 0;
     this.crouchBlend += (wantCrouch - (this.crouchBlend || 0)) * Math.min(1, dt * 14);
     this.guardBlend += (wantGuard - (this.guardBlend || 0)) * Math.min(1, dt * 16);
     const b = this.bones || {};
-    const sweepExt = isSweep ? Math.sin(Math.min(1, Math.max(0, (this.stateTime - 0.06) / (this.move.total - 0.12))) * Math.PI) : 0;
+    const sweepExt = isCrouchKick ? Math.sin(Math.min(1, Math.max(0, (this.stateTime - 0.05) / (this.move.total - 0.1))) * Math.PI) : 0;
     if (this.crouchBlend > 0.01 || sweepExt > 0.01) {
       const c = this.crouchBlend;
-      if (b.leftUpLeg) b.leftUpLeg.rotation.x += c * 0.78;
-      if (b.leftLeg) b.leftLeg.rotation.x -= c * 1.38;
+      // Support leg: bend knee forward cleanly in a martial crouch
+      if (b.leftUpLeg) b.leftUpLeg.rotation.x -= c * 0.52;
+      if (b.leftLeg) b.leftLeg.rotation.x -= c * 0.62;
       if (sweepExt > 0.01) {
-        // Extend kicking leg straight forward along the floor during crouched low kick
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x = THREE.MathUtils.lerp(b.rightUpLeg.rotation.x + c * 0.78, 1.32, sweepExt);
-        if (b.rightLeg) b.rightLeg.rotation.x = THREE.MathUtils.lerp(b.rightLeg.rotation.x - c * 1.38, -0.05, sweepExt);
-        if (b.spine) b.spine.rotation.x += c * 0.16 - sweepExt * 0.22;
+        // Extend kicking thigh, shin, and foot straight forward (+Z toward opponent)
+        if (b.rightUpLeg) {
+          b.rightUpLeg.rotation.x = THREE.MathUtils.lerp(b.rightUpLeg.rotation.x - c * 0.52, -1.25, sweepExt);
+          b.rightUpLeg.rotation.y = THREE.MathUtils.lerp(b.rightUpLeg.rotation.y, 0.0, sweepExt);
+        }
+        if (b.rightLeg) {
+          b.rightLeg.rotation.x = THREE.MathUtils.lerp(b.rightLeg.rotation.x - c * 0.62, -0.04, sweepExt);
+          b.rightLeg.rotation.y = THREE.MathUtils.lerp(b.rightLeg.rotation.y, 0.0, sweepExt);
+          b.rightLeg.rotation.z = THREE.MathUtils.lerp(b.rightLeg.rotation.z, 0.0, sweepExt);
+        }
+        if (b.rightFoot) {
+          b.rightFoot.rotation.x = THREE.MathUtils.lerp(b.rightFoot.rotation.x, 0.55, sweepExt);
+        }
+        if (b.spine) b.spine.rotation.x += c * 0.14 - sweepExt * 0.18;
       } else {
-        if (b.rightUpLeg) b.rightUpLeg.rotation.x += c * 0.78;
-        if (b.rightLeg) b.rightLeg.rotation.x -= c * 1.38;
-        if (b.spine) b.spine.rotation.x += c * 0.24;
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x -= c * 0.52;
+        if (b.rightLeg) b.rightLeg.rotation.x -= c * 0.62;
+        if (b.spine) b.spine.rotation.x += c * 0.22;
       }
-      this.root.position.y = this.y - c * 0.26;
+      this.root.position.y = this.y - c * 0.20;
     }
     if (this.guardBlend > 0.01) {
       const g = this.guardBlend;
