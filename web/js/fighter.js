@@ -286,7 +286,7 @@ export class Fighter {
   chainNext(requested) {
     const cur = this.move?.name;
     if (!cur) return null;
-    const legMoves = ['kick_front', 'kick_round', 'sweep', 'teep', 'body_kick', 'knee'];
+    const legMoves = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee', 'single_leg', 'double_leg'];
     const isLegReq = legMoves.includes(requested);
     if (isLegReq && (this.crouching || requested === 'sweep')) return 'sweep';
     const pool = isLegReq ? (this.kit?.legPool || legMoves) : (this.kit?.armPool || ['jab', 'cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'uppercut']);
@@ -746,7 +746,7 @@ export class Fighter {
 
     // Smooth procedural Crouch (S), Low-Kick leg extension (sweep), and High Guard (walking back / blocking)
     const isCrouchKick = this.state === S.ATTACK && (this.move?.name === 'sweep'
-      || (this.crouching && ['kick_front', 'kick_round', 'teep', 'body_kick', 'knee'].includes(this.move?.name)));
+      || (this.crouching && ['kick_front', 'kick_round', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee'].includes(this.move?.name)));
     const wantCrouch = ((this.crouching || this.state === S.CROUCH || isCrouchKick) && this.y <= 0.05 && this.state !== S.KO) ? 1 : 0;
     const wantGuard = (this.blocking || this.state === S.BLOCK) && ![S.ATTACK, S.HIT, S.KO, S.DOWN].includes(this.state) ? 1 : 0;
     this.crouchBlend += (wantCrouch - (this.crouchBlend || 0)) * Math.min(1, dt * 14);

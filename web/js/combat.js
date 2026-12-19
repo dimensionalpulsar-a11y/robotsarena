@@ -69,7 +69,7 @@ export class Combat {
     const fwdDist = toDefX * fx + toDefZ * fz; // >0 = in front along attack line
     const latDist = Math.abs(-toDefX * fz + toDefZ * fx); // perpendicular offset (sidestep!)
     const dy = Math.abs(defender.y - attacker.y);
-    const isKick = ['kick_front', 'kick_round', 'sweep', 'air_kick', 'teep', 'body_kick', 'knee'].includes(m.name) || (m.sfx && m.sfx.startsWith('kick'));
+    const isKick = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'air_kick', 'teep', 'body_kick', 'knee', 'clinch_knee'].includes(m.name) || (m.sfx && m.sfx.startsWith('kick'));
     const rangeMult = isKick ? (attacker.cfg.kickRange || 1) : (attacker.cfg.punchRange || 1);
     const effRange = m.range * rangeMult;
     if (fwdDist < -0.2 || fwdDist > effRange + HURT_RADIUS) return false;
