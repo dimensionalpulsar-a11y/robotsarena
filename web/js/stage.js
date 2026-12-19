@@ -39,15 +39,17 @@ export async function buildStage(scene, renderer, stageCfg) {
   group.add(ring);
 
   // lighting
+  const isMobileGPU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia('(pointer: coarse)').matches;
+  const shadowSize = isMobileGPU ? 1024 : 2048;
   const key = new THREE.DirectionalLight(stageCfg.key.color, stageCfg.key.intensity);
   key.position.set(...stageCfg.key.pos);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.camera.left = -8; key.shadow.camera.right = 8;
   key.shadow.camera.top = 8; key.shadow.camera.bottom = -4;
   key.shadow.camera.near = 0.5; key.shadow.camera.far = 25;
   key.shadow.bias = -0.0015;
-  key.shadow.radius = 4;
+  key.shadow.radius = isMobileGPU ? 2 : 4;
   group.add(key);
 
   const rim = new THREE.DirectionalLight(stageCfg.rim.color, stageCfg.rim.intensity);

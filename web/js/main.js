@@ -9,30 +9,44 @@ import { FX } from './fx.js';
 import { AudioEngine } from './audio.js';
 import { loadCharacter, loadAnims, loadHDRI, loadFloorSet, instantiateCharacter } from './assets.js';
 
-// ---------- renderer ----------
+const urlParams = new URLSearchParams(location.search);
+const isAndroidUA = /Android/i.test(navigator.userAgent);
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+const isMobileGPU = isAndroidUA || isTouchDevice;
+if (isTouchDevice) document.body.classList.add('is-touch');
+
+// ---------- renderer (hardware-accelerated GPU pipeline + Android tuning) ----------
 const renderer = new THREE.WebGLRenderer({
-  antialias: true,
+  antialias: !isMobileGPU,
+  alpha: false,
   powerPreference: 'high-performance',
   precision: 'highp',
   stencil: false,
+  preserveDrawingBuffer: false,
+  failIfMajorPerformanceCaveat: false,
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobileGPU ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isMobileGPU ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('app').appendChild(renderer.domElement);
 
+// Probe WebGPU hardware adapter availability for diagnostics (shaders run on hardware WebGL2)
+if (navigator.gpu?.requestAdapter) {
+  navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }).then((adapter) => {
+    window.__gpuInfo = { webgpuAvailable: Boolean(adapter), info: adapter?.info || null, backend: 'webgl2-hw' };
+  }).catch(() => {});
+}
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 120);
 camera.position.set(0, 1.4, 4.6);
 
-const urlParams = new URLSearchParams(location.search);
-const isAndroidUA = /Android/i.test(navigator.userAgent);
-const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
-if (isTouchDevice) document.body.classList.add('is-touch');
+const ICON_ANDROID = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.45.45 0 0 0-.16-.61.45.45 0 0 0-.62.16l-1.87 3.23A11.43 11.43 0 0 0 12 8c-1.73 0-3.37.38-4.79 1.08L5.34 5.85a.45.45 0 0 0-.62-.16.45.45 0 0 0-.16.61L6.4 9.48A10.6 10.6 0 0 0 1 18h22a10.6 10.6 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>`;
+const ICON_WINDOWS = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l8-1.1v7.1H3V5.5zm9-1.25L21 3v8.5h-9V4.25zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.25V12.5z"/></svg>`;
 
 let forcedLayout = urlParams.get('android') === '1' ? '9x16' : (urlParams.get('desktop') === '1' ? '16x9' : null);
 
@@ -70,7 +84,8 @@ function updateViewportSize() {
 
   const modeBtn = document.getElementById('mode-btn');
   if (modeBtn) {
-    modeBtn.textContent = portraitMode ? '16:9' : '9:16';
+    modeBtn.innerHTML = portraitMode ? ICON_WINDOWS : ICON_ANDROID;
+    modeBtn.title = portraitMode ? 'Cambiar a versión Windows (16:9)' : 'Cambiar a versión Android (9:16)';
     modeBtn.classList.toggle('active-mode', portraitMode);
   }
 }
@@ -260,6 +275,7 @@ async function startMatch() {
   });
   app.session.onMatchEnd = onMatchEnd;
   await app.session.load();
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
   app.state = 'fight';
   syncFightBodyClass(true);
   audio.startMusic();

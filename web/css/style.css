@@ -9,8 +9,8 @@
 html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
 body { font-family: var(--font-body); color: #eee; user-select: none; }
 
-#app, #app canvas { position: fixed; inset: 0; display: block; }
-#app canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app, #app canvas { position: fixed; inset: 0; display: block; transform: translateZ(0); }
+#app canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 #vignette {
   position: fixed; inset: 0; pointer-events: none; z-index: 5;
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
@@ -309,6 +309,8 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
   backdrop-filter: blur(4px); pointer-events: auto;
 }
 .util-pill.active-mode { border-color: #00d4ff; color: #00d4ff; }
+.util-icon { padding: 5px 8px; min-width: 30px; justify-content: center; }
+.util-icon svg { display: block; width: 15px; height: 15px; }
 .copyright-pill {
   position: fixed; bottom: 10px; right: 14px; z-index: 10000;
   display: inline-flex; align-items: center; gap: 6px;
@@ -427,21 +429,24 @@ body.android-9x16 .panel { padding: 1.4rem 1.1rem; width: 92%; max-width: 92%; m
 body.android-9x16 .panel h2 { font-size: 1.9rem; margin-bottom: 0.9rem; }
 body.android-9x16 .controls-grid { grid-template-columns: 1fr; gap: 0.9rem; margin: 0.6rem 0 1rem; }
 
-body.android-9x16 #screen-select { padding-top: 18px; justify-content: flex-start; }
-body.android-9x16 .select-heading { font-size: 1.35rem; letter-spacing: 0.14em; }
-body.android-9x16 .select-layout { flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; width: 94%; }
-body.android-9x16 .select-grid { grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 330px; gap: 7px; }
-body.android-9x16 .cell { aspect-ratio: 0.96; }
-body.android-9x16 .cell span { font-size: 0.68rem; }
+body.android-9x16 #screen-select { padding-top: 12px; justify-content: flex-start; }
+body.android-9x16 .select-heading { font-size: 1.25rem; letter-spacing: 0.14em; }
+body.android-9x16 .select-layout { flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; width: 94%; }
+body.android-9x16 .select-grid { order: -1; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 310px; gap: 6px; }
+body.android-9x16 .cell { aspect-ratio: 1.04; }
+body.android-9x16 .cell span { font-size: 0.65rem; padding: 2px; }
 body.android-9x16 .select-info {
-  width: 100%; max-width: 330px; padding: 8px 12px; text-align: center !important;
+  width: 100%; max-width: 310px; padding: 6px 10px; text-align: center !important;
   background: rgba(8,10,18,0.74); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
 }
-body.android-9x16 .sel-name { font-size: 1.45rem; }
-body.android-9x16 .sel-title { font-size: 0.58rem; letter-spacing: 0.14em; margin: 0.1rem 0 0.3rem; }
-body.android-9x16 .sel-desc { font-size: 0.68rem; line-height: 1.3; }
-body.android-9x16 .sel-stats { margin-top: 5px; gap: 3px; }
-body.android-9x16 .stat-row { font-size: 0.58rem; }
+body.android-9x16 .sel-name { font-size: 1.28rem; }
+body.android-9x16 .sel-title { font-size: 0.56rem; letter-spacing: 0.12em; margin: 0.05rem 0 0.2rem; }
+body.android-9x16 .sel-desc { display: none; }
+body.android-9x16 .sel-stats { margin-top: 4px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 10px; }
+body.android-9x16 .stat-row { font-size: 0.55rem; gap: 4px; }
+body.android-9x16 .stat-row span { width: 52px; }
+body.android-9x16 .stat-bar { height: 5px; }
+body.android-9x16 .mobile-confirm-btn { margin-top: 4px; padding: 8px 22px; font-size: 0.96rem; }
 body.android-9x16 .sel-specials,
 body.android-9x16 .select-hint { display: none; }
 
