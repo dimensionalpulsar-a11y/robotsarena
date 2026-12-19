@@ -151,12 +151,17 @@ export class Fighter {
     switch (state) {
       case S.IDLE: this.play('guard', { loop: true, ...animOpts }); break;
       case S.WALK_F: this.play('walk', { loop: true, speed: 1.25 * this.cfg.speed, ...animOpts }); break;
-      case S.WALK_B: this.play('walk', { loop: true, speed: -1.05 * this.cfg.speed, from: this.clipDuration('walk') - 0.01, ...animOpts }); break;
-      case S.CROUCH: this.play('crouch', { loop: true, ...animOpts }); break;
+      case S.WALK_B: {
+        const gAnim = this.crouching ? 'body_block' : 'block';
+        const gFrom = gAnim === 'body_block' ? 1.15 : 1.55;
+        this.play(gAnim, { loop: true, speed: 0.6, from: gFrom, fade: 0.12, ...animOpts });
+        break;
+      }
+      case S.CROUCH: this.play('body_block', { loop: true, speed: 0.5, from: 1.15, fade: 0.12, ...animOpts }); break;
       case S.BLOCK: {
         const bAnim = animOpts.anim || 'block';
-        const bFrom = bAnim === 'body_block' ? 0.85 : 0.90;
-        this.play(bAnim, { loop: false, clamp: true, speed: 2.8, from: bFrom, fade: 0.06, ...animOpts });
+        const bFrom = bAnim === 'body_block' ? 1.12 : 1.55;
+        this.play(bAnim, { loop: false, clamp: true, speed: 1.6, from: bFrom, fade: 0.03, ...animOpts });
         break;
       }
       case S.DASH: this.play('dash', { loop: true, speed: 1.35, fade: 0.08 }); break;
@@ -300,7 +305,7 @@ export class Fighter {
   chainNext(requested) {
     const cur = this.move?.name;
     if (!cur) return null;
-    const legMoves = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee', 'martelo', 'spin_kick', 'hurricane_kick', 'single_leg', 'double_leg'];
+    const legMoves = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'teep', 'body_kick', 'knee', 'martelo', 'spin_kick', 'hurricane_kick'];
     const isLegReq = legMoves.includes(requested);
     if (isLegReq && (this.crouching || requested === 'sweep')) return 'sweep';
     const pool = isLegReq ? (this.kit?.legPool || legMoves) : (this.kit?.armPool || ['jab', 'cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'uppercut']);
@@ -344,8 +349,9 @@ export class Fighter {
     this.state = S.ATTACK;
     this.stateTime = 0;
     const clipDur = this.clipDuration(move.anim);
-    const speed = clipDur / move.total;
-    this.play(move.anim, { loop: false, speed, fade: 0.06, clamp: true });
+    const speed = move.animSpeed || (clipDur / move.total);
+    const from = move.animFrom || 0;
+    this.play(move.anim, { loop: false, speed, from, fade: 0.05, clamp: true });
     if (moveName === 'super') {
       this.meter = Math.max(0, this.meter - superCost);
       // Subtle golden-yellow silhouette aura around the character during Super
@@ -436,10 +442,10 @@ export class Fighter {
       this.health = Math.max(0.01, this.health - chip); // chip cannot KO
       this.setWear(this.wear + 0.035);
       this.meter = Math.min(FIGHT.maxMeter, this.meter + 1.5);
-      this.hitstunUntil = now + move.blockstun;
+      this.hitstunUntil = now + Math.max(0.36, move.blockstun);
       this.vx = atkFx * move.push * 2.2;
       this.vz = atkFz * move.push * 2.2;
-      this._recoil = { t: 0, dur: 0.14, zone: 'block', side: Math.random() < 0.5 ? 1 : -1 };
+      this._recoil = { t: 0, dur: 0.22, zone: 'block', side: Math.random() < 0.5 ? 1 : -1 };
       const blockAnim = (move.hitAnim === 'hit_body' || move.height === 'low' || this.crouching) ? 'body_block' : 'block';
       this.setState(S.BLOCK, { anim: blockAnim });
       return { blocked: true, dmg: chip };
@@ -455,7 +461,7 @@ export class Fighter {
     }
     attacker.combo += 1;
     attacker.comboDmg += dmg;
-    this.hitstunUntil = now + move.hitstun;
+    this.hitstunUntil = now + Math.max(0.46, move.hitstun);
 
     if (this.health <= 0) {
       this.setState(S.KO);
@@ -496,9 +502,9 @@ export class Fighter {
       this.vx = atkFx * move.push * 3.2;
       this.vz = atkFz * move.push * 3.2;
       const zone = move.height === 'low' ? 'low' : (move.hitAnim === 'hit_body' ? 'body' : 'head');
-      this._recoil = { t: 0, dur: 0.24, zone, side: Math.random() < 0.5 ? 1 : -1 };
+      this._recoil = { t: 0, dur: 0.30, zone, side: Math.random() < 0.5 ? 1 : -1 };
       const isBody = move.hitAnim === 'hit_body';
-      this.play(isBody ? 'hit_body' : 'hit_head', { loop: false, speed: isBody ? 2.4 : 1.8, fade: 0.04 });
+      this.play(isBody ? 'hit_body' : 'hit_head', { loop: false, speed: isBody ? 1.9 : 1.5, from: isBody ? 0.32 : 0.05, fade: 0.03 });
     }
     return { dmg, shatter };
   }
@@ -606,9 +612,11 @@ export class Fighter {
           const animKey = seq[Math.min(this.multihitIdx, seq.length - 1)];
           if (animKey) {
             const kataDur = 0.23;
+            const mv = MOVES[animKey];
             const clipDur = this.clipDuration(animKey);
-            const spd = Math.max(1.8, clipDur / kataDur);
-            this.play(animKey, { loop: false, speed: spd, fade: 0.04, clamp: true });
+            const from = mv?.animFrom || 0;
+            const spd = mv?.animSpeed || Math.max(1.8, (clipDur - from) / kataDur);
+            this.play(animKey, { loop: false, speed: spd, from, fade: 0.04, clamp: true });
           }
         }
         // teleport specials: vanish, reappear behind the opponent
@@ -766,7 +774,7 @@ export class Fighter {
 
     // Smooth procedural Crouch (S), Low-Kick leg extension (sweep), and High Guard (walking back / blocking)
     const isCrouchKick = this.state === S.ATTACK && (this.move?.name === 'sweep'
-      || (this.crouching && ['kick_front', 'kick_round', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee'].includes(this.move?.name)));
+      || (this.crouching && ['kick_front', 'kick_round', 'low_kick', 'teep', 'body_kick', 'knee', 'martelo', 'spin_kick'].includes(this.move?.name)));
     const wantCrouch = ((this.crouching || this.state === S.CROUCH || isCrouchKick) && this.y <= 0.05 && this.state !== S.KO) ? 1 : 0;
     const wantGuard = (this.blocking || this.state === S.BLOCK) && ![S.ATTACK, S.HIT, S.KO, S.DOWN].includes(this.state) ? 1 : 0;
     this.crouchBlend += (wantCrouch - (this.crouchBlend || 0)) * Math.min(1, dt * 14);
@@ -824,13 +832,13 @@ export class Fighter {
         const w = Math.sin((this._recoil.t / this._recoil.dur) * Math.PI);
         const s = this._recoil.side || 1;
         if (this._recoil.zone === 'head') {
-          if (b.head) { b.head.rotation.x -= w * 0.42; b.head.rotation.y += w * 0.24 * s; }
-          if (b.neck) b.neck.rotation.x -= w * 0.20;
-          if (b.spine2) b.spine2.rotation.x -= w * 0.16;
+          if (b.head) { b.head.rotation.x -= w * 0.55; b.head.rotation.y += w * 0.28 * s; }
+          if (b.neck) b.neck.rotation.x -= w * 0.25;
+          if (b.spine2) b.spine2.rotation.x -= w * 0.22;
         } else if (this._recoil.zone === 'body') {
-          if (b.spine) b.spine.rotation.x += w * 0.30;
-          if (b.spine2) b.spine2.rotation.x += w * 0.26;
-          if (b.head) b.head.rotation.x += w * 0.14;
+          if (b.spine) b.spine.rotation.x += w * 0.38;
+          if (b.spine2) b.spine2.rotation.x += w * 0.32;
+          if (b.head) b.head.rotation.x += w * 0.16;
         } else if (this._recoil.zone === 'low') {
           if (b.spine) { b.spine.rotation.z += w * 0.22 * s; b.spine.rotation.x += w * 0.16; }
           if (b.hips) b.hips.rotation.z -= w * 0.14 * s;

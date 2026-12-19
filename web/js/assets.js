@@ -92,12 +92,9 @@ const MMA_ANIM_MAP = {
   kick_round: 'roundhouse_head_kick.fbx',
   sweep: 'leg_kick.fbx',
   knee: 'rear_knee.fbx',
-  clinch_knee: 'clinch_knee.fbx',
   martelo: 'martelo.fbx',
   spin_kick: 'chapa_giratoria.fbx',
   hurricane_kick: 'hurricane_kick.fbx',
-  single_leg: 'single_leg.fbx',
-  double_leg: 'double_leg.fbx',
   super_combo: 'rear_body_kick.fbx',
 };
 
