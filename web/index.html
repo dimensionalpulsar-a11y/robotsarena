@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <title>ROBOTSARENA — 3D Fighting Game</title>
 <meta name="description" content="IRONBLOOD: a realistic 3D fighting game in your browser. Eight fighters. No mercy.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🥊</text></svg>">
@@ -31,7 +35,7 @@
     <div class="title-center">
       <h1 class="logo">ROBOTS<span>ARENA</span></h1>
       <div class="tagline">CHAMPIONS NEVER DIE</div>
-      <div class="press-start blink">PRESS ENTER</div>
+      <div class="press-start blink">PRESS ENTER / TAP</div>
       <div class="title-menu hidden" id="title-menu">
         <div class="menu-item selected" data-mode="arcade">ARCADE</div>
         <div class="menu-item" data-mode="versus">VERSUS (2P)</div>
@@ -167,8 +171,38 @@
     </div>
     <div class="combo p1" id="p1-combo"></div>
     <div class="combo p2" id="p2-combo"></div>
-    <div style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;letter-spacing:0.06em;color:rgba(255,255,255,0.75);background:rgba(0,0,0,0.55);padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;">
+    <div class="hud-controls-bar" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;letter-spacing:0.06em;color:rgba(255,255,255,0.75);background:rgba(0,0,0,0.55);padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;">
       WASD Mover (S Agacharse · Atrás Guardia) · Q/E Esquiva 3D · U/I Puños/Codos · J/K Patadas/Rodillas · O/L Especial · ESPACIO Super · ESC Pausa
+    </div>
+    <!-- Mobile Touch Controls (shown only on touch devices) -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="tc-left">
+        <div class="tc-row">
+          <button class="tc-btn tc-sm" data-key="q">Q</button>
+          <button class="tc-btn" data-key="w">▲</button>
+          <button class="tc-btn tc-sm" data-key="e">E</button>
+        </div>
+        <div class="tc-row">
+          <button class="tc-btn" data-key="a">◀</button>
+          <button class="tc-btn" data-key="s">▼</button>
+          <button class="tc-btn" data-key="d">▶</button>
+        </div>
+      </div>
+      <div class="tc-right">
+        <div class="tc-row">
+          <button class="tc-btn tc-sm" data-key="o">O</button>
+          <button class="tc-btn" data-key="u">U</button>
+          <button class="tc-btn" data-key="i">I</button>
+        </div>
+        <div class="tc-row">
+          <button class="tc-btn tc-sm" data-key="l">L</button>
+          <button class="tc-btn" data-key="j">J</button>
+          <button class="tc-btn" data-key="k">K</button>
+        </div>
+        <div class="tc-row">
+          <button class="tc-btn tc-super" data-key=" ">SUPER</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -197,6 +231,20 @@
         <div class="menu-item" data-act="quit">QUIT TO TITLE</div>
       </div>
     </div>
+  </div>
+</div>
+
+<button id="fs-btn" title="Pantalla completa horizontal"
+   style="position:fixed;bottom:10px;right:155px;z-index:10000;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(10,12,18,0.68);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.82);font-size:11px;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;backdrop-filter:blur(4px);">
+  ⛶
+</button>
+
+<div id="rotate-overlay" class="rotate-overlay hidden">
+  <div class="rotate-box">
+    <div style="font-size:2rem;margin-bottom:8px;">📱↻</div>
+    <div style="font-weight:700;letter-spacing:0.1em;margin-bottom:6px;">MODO HORIZONTAL</div>
+    <div style="font-size:12px;color:#aab;margin-bottom:14px;">Gira tu teléfono o toca el botón para abrir en pantalla completa horizontal</div>
+    <button id="rotate-fs-btn" class="rotate-btn">⛶ PANTALLA COMPLETA</button>
   </div>
 </div>
 

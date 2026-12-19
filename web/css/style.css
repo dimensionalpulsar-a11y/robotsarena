@@ -230,3 +230,66 @@ body { font-family: var(--font-body); color: #eee; user-select: none; }
   .select-layout { flex-direction: column; align-items: center; }
   .select-info { text-align: center !important; width: auto; }
 }
+
+/* ---------- mobile landscape, fullscreen & touch controls ---------- */
+.press-start, .menu-item, .cell, .stage-card { pointer-events: auto; cursor: pointer; }
+.touch-controls {
+  display: none;
+  position: fixed;
+  inset: auto 0 28px 0;
+  padding: 0 18px;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 9998;
+}
+@media (pointer: coarse) {
+  .touch-controls { display: flex; }
+  .hud-controls-bar { display: none !important; }
+}
+.is-touch .touch-controls { display: flex; }
+.is-touch .hud-controls-bar { display: none !important; }
+
+.tc-left, .tc-right { display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.tc-row { display: flex; gap: 8px; justify-content: center; }
+.tc-btn {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  background: rgba(12,16,26,0.52);
+  color: #fff; font-weight: 700; font-size: 14px;
+  backdrop-filter: blur(4px);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.tc-btn:active, .tc-btn.active { background: rgba(0,212,255,0.45); border-color: #00d4ff; transform: scale(0.93); }
+.tc-sm { width: 40px; height: 40px; font-size: 12px; opacity: 0.85; }
+.tc-super {
+  width: 136px; height: 36px; border-radius: 999px;
+  background: rgba(255,195,30,0.25); border-color: rgba(255,204,51,0.75);
+  color: #fc3; font-size: 12px; letter-spacing: 0.14em;
+}
+
+.rotate-overlay {
+  position: fixed; inset: 0; z-index: 20000;
+  background: rgba(6,8,14,0.94);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+}
+.rotate-box { max-width: 300px; color: #fff; }
+.rotate-btn {
+  padding: 10px 18px; border-radius: 999px; border: 1px solid #00d4ff;
+  background: rgba(0,212,255,0.2); color: #fff; font-weight: 700;
+  font-size: 13px; letter-spacing: 0.08em; cursor: pointer;
+}
+
+@media (max-height: 520px) {
+  .select-heading { font-size: 1.45rem; }
+  .select-layout { margin-top: 1.5vh; gap: 2vw; }
+  .select-grid { grid-template-columns: repeat(6, minmax(56px, 82px)); gap: 6px; }
+  .sel-name { font-size: 1.6rem; }
+  .sel-desc { font-size: 0.72rem; }
+  .select-info { width: 190px; padding-top: 0; }
+  .hud-top { padding: 8px 3vw 0; }
+  .portrait { width: 46px; height: 46px; }
+  .hud-timer { font-size: 1.9rem; }
+  .logo { font-size: clamp(2.4rem, 9vw, 4.4rem); }
+}

@@ -468,6 +468,118 @@ function tick() {
   renderer.render(scene, camera);
 }
 
+// ---------- mobile fullscreen, landscape lock & touch controls ----------
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+if (isTouchDevice) document.body.classList.add('is-touch');
+
+async function enterMobileFullscreen() {
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch {
+    // browsers block fullscreen/orientation lock outside user gestures
+  }
+}
+
+function checkMobileOrientation() {
+  const ov = document.getElementById('rotate-overlay');
+  if (!ov) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  ov.classList.toggle('hidden', !(isTouchDevice && portrait));
+}
+window.addEventListener('resize', checkMobileOrientation);
+window.addEventListener('orientationchange', checkMobileOrientation);
+checkMobileOrientation();
+
+document.getElementById('fs-btn')?.addEventListener('click', () => { audio.resume(); enterMobileFullscreen(); });
+document.getElementById('rotate-fs-btn')?.addEventListener('click', async () => {
+  audio.resume();
+  await enterMobileFullscreen();
+  checkMobileOrientation();
+});
+if (isTouchDevice) {
+  window.addEventListener('pointerdown', () => enterMobileFullscreen(), { once: true, passive: true });
+}
+
+// Tap support for menus, character select, and stage select
+const pressStartEl = document.querySelector('#screen-title .press-start');
+pressStartEl?.addEventListener('click', () => {
+  if (isTouchDevice) enterMobileFullscreen();
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+});
+document.querySelectorAll('#title-menu .menu-item').forEach((el, idx) => {
+  el.addEventListener('click', () => {
+    if (isTouchDevice) enterMobileFullscreen();
+    app.titleIdx = idx;
+    refreshMenu('title-menu', idx);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  });
+});
+document.getElementById('select-grid')?.addEventListener('click', (e) => {
+  const cell = e.target.closest('.cell');
+  if (!cell || app.state !== 'select') return;
+  const idx = parseInt(cell.dataset.idx, 10);
+  const pickKey = app.selectPhase === 0 ? 'p1Pick' : 'p2Pick';
+  if (app[pickKey] === idx) {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  } else {
+    app[pickKey] = idx;
+    refreshSelect();
+  }
+});
+document.getElementById('stage-row')?.addEventListener('click', (e) => {
+  const card = e.target.closest('.stage-card');
+  if (!card || app.state !== 'stage') return;
+  const cards = [...document.querySelectorAll('#stage-row .stage-card')];
+  const idx = cards.indexOf(card);
+  if (idx >= 0) {
+    app.stageCursor = idx;
+    cards.forEach((c, i) => c.classList.toggle('selected', i === idx));
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  }
+});
+['pause-menu', 'victory-menu'].forEach((id) => {
+  document.querySelectorAll(`#${id} .menu-item`).forEach((el, idx) => {
+    el.addEventListener('click', () => {
+      if (id === 'pause-menu') app.pauseIdx = idx;
+      else app.victoryIdx = idx;
+      refreshMenu(id, idx);
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    });
+  });
+});
+
+document.getElementById('screen-controls')?.addEventListener('click', () => {
+  if (app.state === 'controls') dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+});
+
+// Virtual touch buttons -> synthetic keyboard events for Input
+document.querySelectorAll('#touch-controls .tc-btn').forEach((btn) => {
+  const key = btn.dataset.key;
+  const code = key === ' ' ? 'Space' : undefined;
+  const down = (e) => {
+    e.preventDefault();
+    audio.resume();
+    btn.classList.add('active');
+    dispatchEvent(new KeyboardEvent('keydown', { key, code }));
+  };
+  const up = (e) => {
+    e.preventDefault();
+    btn.classList.remove('active');
+    dispatchEvent(new KeyboardEvent('keyup', { key, code }));
+  };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', up);
+  btn.addEventListener('pointerleave', up);
+});
+
 // debug handle (used by automated tests)
 window.__game = app;
 
