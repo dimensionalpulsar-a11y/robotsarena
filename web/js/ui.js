@@ -11,8 +11,8 @@ export class UI {
   setupHUD(f1, f2) {
     document.getElementById('p1-name').textContent = f1.cfg.name;
     document.getElementById('p2-name').textContent = f2.cfg.name;
-    document.getElementById('p1-portrait').style.backgroundImage = `url(assets/portraits/${f1.cfg.portrait || `${f1.cfg.id}.png`}?v=5)`;
-    document.getElementById('p2-portrait').style.backgroundImage = `url(assets/portraits/${f2.cfg.portrait || `${f2.cfg.id}.png`}?v=5)`;
+    document.getElementById('p1-portrait').style.backgroundImage = `url(assets/portraits/${f1.cfg.id}.webp?v=6)`;
+    document.getElementById('p2-portrait').style.backgroundImage = `url(assets/portraits/${f2.cfg.id}.webp?v=6)`;
     this.updateHealth(f1, f2, true);
     this.updateMeters(f1, f2);
     this.updateRounds(f1, f2);
@@ -40,7 +40,7 @@ export class UI {
       const pct = (f.meter / 100) * 100;
       const el = document.getElementById(`${side}-meter`);
       el.style.width = pct + '%';
-      el.classList.toggle('full', f.meter >= 100);
+      el.classList.toggle('full', f.meter >= 33);
     }
   }
 

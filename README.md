@@ -2,7 +2,7 @@
 
 ![ROBOTSARENA Gameplay](preview.jpg)
 
-Juego de lucha 3D en navegador con **Three.js**, **7 robots combatientes** con estilos, alcances, saltos y combos únicos inspirados en **MMA Lab**, más cámara perpendicular 360° y esquiva lateral 3D (`Q` / `E`) estilo Tekken.
+Juego de lucha 3D en navegador con **Three.js**, **6 robots combatientes** con estilos, alcances, saltos y combos únicos inspirados en **MMA Lab**, más cámara perpendicular 360° y esquiva lateral 3D (`Q` / `E`) estilo Tekken.
 
 ## Robots disponibles
 - **T800** (*Cyberdyne Systems*) — Boxeo técnico, codos y patadas de largo alcance
@@ -10,7 +10,6 @@ Juego de lucha 3D en navegador con **Three.js**, **7 robots combatientes** con e
 - **TESLA** (*Tesla Optimus*) — Alta velocidad y mayor alcance en puños
 - **AGILITY** (*Agility Robotics*) — Máxima agilidad y brinco
 - **XPEN IRON** (*XPENG Robotics*) — Blindaje pesado y puños demoledores
-- **AGILITY 2** (*Agility Robotics · Digit V2*) — Salto extremo y máximo alcance en patadas
 - **MECHA** (*Titan Heavy Ind.*) — Máxima fuerza, blindaje y alcance en puños
 
 ## Controles (Jugador 1)

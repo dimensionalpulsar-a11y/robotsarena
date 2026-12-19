@@ -41,8 +41,8 @@ export class FightSession {
   }
 
   startRound() {
-    this.f1.resetForRound(1);
-    this.f2.resetForRound(-1);
+    this.f1.resetForRound(1, this.round);
+    this.f2.resetForRound(-1, this.round);
     this.camVirtualDir.set(0, 1);
     this.camPos.set(0, 1.4, 4.6);
     this.camTarget.set(0, 1.15, 0);
@@ -82,15 +82,28 @@ export class FightSession {
         case 'hp': fighter.tryAttack(fighter.kit?.hp || 'cross', this.now); break;
         case 'lk': fighter.tryAttack(held.down ? 'sweep' : (fighter.kit?.lk || 'kick_front'), this.now); break;
         case 'hk': fighter.tryAttack(held.down ? 'sweep' : (fighter.kit?.hk || 'kick_round'), this.now); break;
-        case 's1': fighter.tryAttack(fighter.kit.s1, this.now); break;
-        case 's2': fighter.tryAttack(fighter.kit.s2, this.now); break;
-        case 'super': fighter.tryAttack('super', this.now); break;
-        case 'jump': fighter.tryJump((held.right ? 1 : 0) - (held.left ? 1 : 0), this.now); break;
+        case 's1':
+          if (fighter.tryAttack(fighter.kit.s1, this.now)) this.audio.play('metal');
+          break;
+        case 's2':
+          if (fighter.tryAttack(fighter.kit.s2, this.now)) this.audio.play('metal');
+          break;
+        case 'super':
+          if (fighter.tryAttack('super', this.now)) {
+            this.audio.play('super');
+            this.fx.impact(new THREE.Vector3(fighter.x, 1.15, fighter.z), '#ffd24d', 'energy');
+            this.ui.updateMeters(this.f1, this.f2);
+          }
+          break;
+        case 'jump':
+          fighter.tryJump((held.right ? 1 : 0) - (held.left ? 1 : 0), this.now);
+          this.audio.play('mech');
+          break;
         case 'sidestep_in':
         case 'sidestep_out': {
           const dir = a === 'sidestep_in' ? -1 : 1;
           const res = fighter.trySidestep(dir, fighter.opponent, this.now);
-          if (res.ok) this.audio.play('whoosh');
+          if (res.ok) this.audio.play('mech');
           if (res.counter) {
             this.slowmoUntil = (performance.now() / 1000) + 0.35;
             this.fx.impact(new THREE.Vector3(fighter.x, 1.15, fighter.z), '#00d4ff', 'energy');
@@ -98,9 +111,9 @@ export class FightSession {
           }
           break;
         }
-        case 'dash_left': fighter.tryDash(-1, this.now); break;
-        case 'dash_right': fighter.tryDash(1, this.now); break;
-        case 'dash_toward': fighter.tryDash(fighter.screenSign(), this.now); break;
+        case 'dash_left': fighter.tryDash(-1, this.now); this.audio.play('mech'); break;
+        case 'dash_right': fighter.tryDash(1, this.now); this.audio.play('mech'); break;
+        case 'dash_toward': fighter.tryDash(fighter.screenSign(), this.now); this.audio.play('mech'); break;
         default: break;
       }
     }

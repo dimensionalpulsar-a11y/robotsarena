@@ -30,16 +30,9 @@ export const ROSTER = [
     accent: '#ef4444', specials: ['Iron Hook', 'Power Kick'], speed: 0.82, power: 1.26, jump: 0.80, punchRange: 1.26, kickRange: 0.94, health: 125,
   },
   {
-    id: 'agility2', name: 'AGILITY 2', company: 'Agility Robotics', title: 'Agility Robotics · Digit V2', gender: 'robot',
-    portrait: 'agility2.webp',
-    desc: 'Piernas invertidas: salto extremo y el mayor alcance en patadas de la arena.',
-    accent: '#14b8a6', specials: ['Digit Kick', 'Spinning Elbow'], speed: 1.25, power: 0.94, jump: 1.36, punchRange: 0.94, kickRange: 1.30, health: 96,
-  },
-  {
     id: 'mecha', name: 'MECHA', company: 'Titan Heavy Ind.', title: 'Titan Heavy Ind. · Juggernaut MK-IV', gender: 'robot',
-    portrait: 'mecha.webp',
     desc: 'Coloso lento de blindaje rojo, brazos largos con máximo alcance en puños.',
-    accent: '#dc2626', specials: ['Titan Smash', 'Heavy Knee'], speed: 0.78, power: 1.32, jump: 0.78, punchRange: 1.30, kickRange: 0.92, health: 135,
+    accent: '#dc2626', specials: ['Titan Smash', 'Heavy Hook'], speed: 0.78, power: 1.32, jump: 0.78, punchRange: 1.36, kickRange: 0.90, health: 135,
   },
 ];
 
@@ -86,9 +79,16 @@ export const MOVES = {
   kick_round: { anim: 'kick_round', total: 0.72, startup: 0.26, active: 0.14, dmg: 15, range: 1.5, height: 'mid', push: 0.75, hitAnim: 'hit_head', hitstun: 0.55, blockstun: 0.3, shake: 0.42, spark: 'big', sfx: 'kick2', lunge: 0.5 },
   sweep: { anim: 'sweep', total: 0.7, startup: 0.24, active: 0.15, dmg: 11, range: 1.35, height: 'low', push: 0.2, knockdown: true, hitAnim: 'launched', hitstun: 0.9, blockstun: 0.3, shake: 0.3, spark: 'small', sfx: 'kick1', lunge: 0.45 },
   uppercut: { anim: 'uppercut', total: 0.6, startup: 0.17, active: 0.13, dmg: 14, range: 0.95, height: 'mid', push: 0.3, launcher: true, hop: 2.3, hitAnim: 'launched', hitstun: 1.0, blockstun: 0.3, shake: 0.45, spark: 'big', sfx: 'punch3', lunge: 0.4, meterCost: 0 },
-  // chain strikes (HP followups)
+  // chain & MMA strikes (elbows, hooks, knees, kicks)
+  jab_cross: { anim: 'jab_cross', total: 0.56, startup: 0.14, active: 0.16, dmg: 11, range: 1.12, height: 'mid', push: 0.35, hitAnim: 'hit_head', hitstun: 0.44, blockstun: 0.24, shake: 0.22, spark: 'med', sfx: 'punch2', lunge: 0.55 },
+  rear_hook: { anim: 'rear_hook', total: 0.62, startup: 0.19, active: 0.13, dmg: 13, range: 1.10, height: 'mid', push: 0.50, hitAnim: 'hit_head', hitstun: 0.52, blockstun: 0.28, shake: 0.32, spark: 'big', sfx: 'punch3', lunge: 0.55 },
+  body_uppercut: { anim: 'body_uppercut', total: 0.58, startup: 0.17, active: 0.13, dmg: 12, range: 1.02, height: 'mid', push: 0.30, hitAnim: 'hit_body', hitstun: 0.50, blockstun: 0.25, shake: 0.28, spark: 'med', sfx: 'punch2', lunge: 0.50 },
+  rear_elbow: { anim: 'rear_elbow', total: 0.54, startup: 0.16, active: 0.13, dmg: 12, range: 1.05, height: 'mid', push: 0.42, hitAnim: 'hit_head', hitstun: 0.48, blockstun: 0.25, shake: 0.28, spark: 'med', sfx: 'punch3', lunge: 0.55 },
+  teep: { anim: 'teep', total: 0.54, startup: 0.15, active: 0.13, dmg: 9, range: 1.42, height: 'mid', push: 0.85, hitAnim: 'hit_body', hitstun: 0.44, blockstun: 0.24, shake: 0.22, spark: 'small', sfx: 'kick1', lunge: 0.35 },
+  body_kick: { anim: 'body_kick', total: 0.64, startup: 0.21, active: 0.14, dmg: 13, range: 1.42, height: 'mid', push: 0.65, hitAnim: 'hit_body', hitstun: 0.52, blockstun: 0.28, shake: 0.32, spark: 'med', sfx: 'kick2', lunge: 0.45 },
+  knee: { anim: 'knee', total: 0.54, startup: 0.16, active: 0.13, dmg: 13, range: 1.12, height: 'mid', push: 0.45, hitAnim: 'hit_body', hitstun: 0.54, blockstun: 0.26, shake: 0.34, spark: 'big', sfx: 'kick2', lunge: 0.60 },
   strike_a: { anim: 'strike_a', total: 0.5, startup: 0.15, active: 0.12, dmg: 9, range: 1.15, height: 'mid', push: 0.3, hitAnim: 'hit_head', hitstun: 0.42, blockstun: 0.24, shake: 0.2, spark: 'med', sfx: 'punch2', lunge: 0.55 },
-  strike_b: { anim: 'strike_b', total: 0.52, startup: 0.16, active: 0.12, dmg: 10, range: 1.15, height: 'mid', push: 0.35, hitAnim: 'hit_body', hitstun: 0.46, blockstun: 0.24, shake: 0.24, spark: 'med', sfx: 'punch2', lunge: 0.55 },
+  strike_b: { anim: 'strike_b', total: 0.54, startup: 0.16, active: 0.13, dmg: 11, range: 1.15, height: 'mid', push: 0.35, hitAnim: 'hit_body', hitstun: 0.46, blockstun: 0.24, shake: 0.26, spark: 'med', sfx: 'punch2', lunge: 0.55 },
   strike_c: { anim: 'strike_c', total: 0.62, startup: 0.2, active: 0.13, dmg: 13, range: 1.2, height: 'mid', push: 0.8, knockdown: true, hitAnim: 'launched', hitstun: 0.9, blockstun: 0.3, shake: 0.4, spark: 'big', sfx: 'punch3', lunge: 0.6 },
   // air attack
   air_kick: { anim: 'kick_front', total: 0.45, startup: 0.12, active: 0.2, dmg: 11, range: 1.25, height: 'overhead', push: 0.4, hitAnim: 'hit_head', hitstun: 0.45, blockstun: 0.26, shake: 0.24, spark: 'med', sfx: 'kick2', air: true },
@@ -117,46 +117,47 @@ export const MOVES = {
   iceblast: { anim: 'fireball', total: 0.85, startup: 0.38, active: 0.05, dmg: 6, range: 0, height: 'mid', push: 0, projectile: { times: [0.38], speed: 7, size: 0.19, color: '#66ddff', freeze: 1.35 }, hitAnim: 'hit_body', hitstun: 0.4, blockstun: 0.3, chip: 2, shake: 0.2, spark: 'energy', sfx: 'fire' },
   // WARDEN: glacier slide — low sliding tackle
   ice_slide: { anim: 'slide_start', total: 0.75, startup: 0.2, active: 0.3, dmg: 11, range: 1.0, height: 'low', push: 1.0, knockdown: true, hitAnim: 'launched', hitstun: 0.9, blockstun: 0.35, chip: 3, shake: 0.4, spark: 'energy', sfx: 'charge', dash: 4.6, lunge: 0 },
-  // super (requires full meter)
-  super: { anim: 'super_combo', total: 1.9, startup: 0.20, active: 1.4, dmg: 38, range: 1.4, height: 'mid', push: 1.4, knockdown: true, hitAnim: 'launched', hitstun: 2.0, blockstun: 0.5, chip: 8, multihit: [0.22, 0.50, 0.80, 1.12, 1.48], shake: 0.6, spark: 'super', sfx: 'super', lunge: 1.2 },
+  // super (requires full meter, 7-9 hit high-speed customized combo per robot)
+  super: { anim: 'super_combo', total: 1.85, startup: 0.14, active: 1.5, dmg: 46, range: 1.55, height: 'mid', push: 1.4, knockdown: true, hitAnim: 'launched', hitstun: 2.2, blockstun: 0.55, chip: 9, multihit: [0.14, 0.31, 0.48, 0.65, 0.82, 0.99, 1.16, 1.33], shake: 0.6, spark: 'super', sfx: 'metal', lunge: 1.4 },
 };
 
-// character-specific move kit variations (unique openers, chains & super combos per robot)
+// character-specific move kit variations (randomized arm/elbow & leg/knee pools + 15-hit choreographed MMA katas)
 export const KITS = {
   t800: {
     lp: 'jab', hp: 'cross', lk: 'kick_front', hk: 'kick_round', s1: 'strike_b', s2: 'uppercut',
-    chains: { jab: 'cross', cross: 'hook', hook: 'uppercut', strike_a: 'strike_b', strike_b: 'strike_c', kick_front: 'kick_round', kick_round: 'sweep' },
-    superSeq: ['jab', 'cross', 'strike_a', 'strike_b', 'uppercut'],
+    armPool: ['jab', 'cross', 'jab_cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'body_uppercut', 'uppercut'],
+    legPool: ['kick_front', 'teep', 'body_kick', 'knee', 'kick_round', 'sweep'],
+    superSeq: ['jab', 'cross', 'jab_cross', 'strike_a', 'rear_elbow', 'body_uppercut', 'hook', 'knee', 'kick_round', 'jab', 'strike_b', 'uppercut', 'body_kick', 'rear_hook', 'kick_round'],
   },
   atlas: {
-    lp: 'hook', hp: 'strike_c', lk: 'kick_round', hk: 'sweep', s1: 'strike_c', s2: 'kick_round',
-    chains: { hook: 'cross', cross: 'strike_c', strike_c: 'uppercut', uppercut: 'kick_round', kick_round: 'sweep', sweep: 'kick_front' },
-    superSeq: ['hook', 'strike_c', 'uppercut', 'kick_front', 'kick_round'],
+    lp: 'hook', hp: 'strike_c', lk: 'kick_round', hk: 'sweep', s1: 'knee', s2: 'kick_round',
+    armPool: ['hook', 'rear_hook', 'cross', 'body_uppercut', 'rear_elbow', 'strike_b', 'strike_c', 'uppercut'],
+    legPool: ['kick_round', 'knee', 'body_kick', 'teep', 'kick_front', 'sweep'],
+    superSeq: ['hook', 'cross', 'rear_hook', 'knee', 'body_kick', 'strike_a', 'uppercut', 'teep', 'kick_round', 'strike_b', 'knee', 'rear_elbow', 'body_uppercut', 'strike_c', 'kick_round'],
   },
   tesla: {
-    lp: 'jab', hp: 'strike_a', lk: 'kick_front', hk: 'sweep', s1: 'strike_a', s2: 'hook',
-    chains: { jab: 'strike_a', strike_a: 'cross', cross: 'hook', hook: 'strike_b', strike_b: 'uppercut', kick_front: 'sweep', sweep: 'kick_round' },
-    superSeq: ['jab', 'strike_a', 'cross', 'kick_front', 'strike_b'],
+    lp: 'jab', hp: 'strike_a', lk: 'teep', hk: 'body_kick', s1: 'strike_a', s2: 'rear_elbow',
+    armPool: ['jab', 'jab_cross', 'strike_a', 'rear_elbow', 'cross', 'hook', 'strike_b', 'body_uppercut', 'uppercut'],
+    legPool: ['teep', 'kick_front', 'knee', 'body_kick', 'sweep', 'kick_round'],
+    superSeq: ['jab', 'strike_a', 'cross', 'rear_elbow', 'jab_cross', 'teep', 'hook', 'knee', 'strike_b', 'jab', 'body_uppercut', 'rear_elbow', 'kick_front', 'rear_hook', 'kick_round'],
   },
   agility: {
-    lp: 'jab', hp: 'strike_b', lk: 'kick_front', hk: 'kick_round', s1: 'kick_front', s2: 'strike_b',
-    chains: { jab: 'kick_front', kick_front: 'strike_a', strike_a: 'kick_round', strike_b: 'kick_round', kick_round: 'uppercut', uppercut: 'sweep' },
-    superSeq: ['kick_front', 'strike_a', 'kick_round', 'strike_b', 'kick_round'],
+    lp: 'jab', hp: 'strike_b', lk: 'kick_front', hk: 'kick_round', s1: 'knee', s2: 'strike_b',
+    armPool: ['jab', 'strike_a', 'rear_elbow', 'jab_cross', 'strike_b', 'hook', 'uppercut'],
+    legPool: ['kick_front', 'teep', 'knee', 'body_kick', 'kick_round', 'sweep'],
+    superSeq: ['jab', 'kick_front', 'strike_a', 'knee', 'teep', 'rear_elbow', 'body_kick', 'strike_b', 'kick_round', 'kick_front', 'knee', 'strike_a', 'body_kick', 'uppercut', 'kick_round'],
   },
   xpen: {
-    lp: 'cross', hp: 'hook', lk: 'sweep', hk: 'kick_round', s1: 'hook', s2: 'kick_round',
-    chains: { cross: 'hook', hook: 'strike_c', strike_c: 'uppercut', sweep: 'kick_round', kick_round: 'strike_c' },
-    superSeq: ['cross', 'hook', 'strike_c', 'kick_round', 'uppercut'],
-  },
-  agility2: {
-    lp: 'kick_front', hp: 'strike_a', lk: 'kick_round', hk: 'sweep', s1: 'kick_round', s2: 'strike_b',
-    chains: { kick_front: 'strike_a', strike_a: 'kick_round', kick_round: 'sweep', sweep: 'uppercut', strike_b: 'kick_round' },
-    superSeq: ['kick_front', 'kick_round', 'strike_a', 'sweep', 'kick_round'],
+    lp: 'cross', hp: 'rear_hook', lk: 'knee', hk: 'body_kick', s1: 'rear_hook', s2: 'knee',
+    armPool: ['cross', 'hook', 'rear_hook', 'body_uppercut', 'strike_a', 'rear_elbow', 'strike_c', 'uppercut'],
+    legPool: ['knee', 'body_kick', 'sweep', 'kick_round', 'teep', 'kick_front'],
+    superSeq: ['cross', 'hook', 'rear_hook', 'body_uppercut', 'strike_a', 'knee', 'strike_c', 'rear_elbow', 'uppercut', 'cross', 'rear_hook', 'body_kick', 'strike_b', 'knee', 'strike_c'],
   },
   mecha: {
-    lp: 'hook', hp: 'strike_c', lk: 'sweep', hk: 'uppercut', s1: 'strike_c', s2: 'uppercut',
-    chains: { hook: 'strike_c', strike_c: 'cross', cross: 'uppercut', sweep: 'strike_c', uppercut: 'kick_round' },
-    superSeq: ['hook', 'strike_c', 'cross', 'uppercut', 'strike_c'],
+    lp: 'hook', hp: 'strike_c', lk: 'knee', hk: 'body_kick', s1: 'strike_c', s2: 'uppercut',
+    armPool: ['hook', 'rear_hook', 'strike_c', 'body_uppercut', 'strike_b', 'cross', 'rear_elbow', 'uppercut'],
+    legPool: ['knee', 'body_kick', 'sweep', 'kick_round', 'kick_front'],
+    superSeq: ['hook', 'cross', 'rear_hook', 'strike_a', 'body_uppercut', 'rear_elbow', 'strike_b', 'jab_cross', 'strike_c', 'hook', 'rear_hook', 'body_uppercut', 'strike_b', 'cross', 'uppercut'],
   },
 };
 

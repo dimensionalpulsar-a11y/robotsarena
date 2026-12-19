@@ -1,4 +1,17 @@
 // WebAudio: synthesized impact SFX + dark ambient combat loop. No audio files.
+const SFX_FILES = {
+  punch_0: 'assets/sfx/punch_0.mp3',
+  punch_1: 'assets/sfx/punch_1.mp3',
+  punch_2: 'assets/sfx/punch_2.mp3',
+  punch_3: 'assets/sfx/punch_3.mp3',
+  punch_4: 'assets/sfx/punch_4.mp3',
+  mech_1: 'assets/sfx/mech_1.mp3',
+  mech_2: 'assets/sfx/mech_2.mp3',
+  metal_1: 'assets/sfx/metal_1.mp3',
+  metal_2: 'assets/sfx/metal_2.mp3',
+  ko: 'assets/sfx/ko.mp3',
+};
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -6,17 +19,66 @@ export class AudioEngine {
     this.musicGain = null;
     this.enabled = true;
     this.musicPlaying = false;
+    this.buffers = new Map();
+    this._loadingSfx = false;
   }
 
   ensure() {
-    if (this.ctx) return;
-    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    this.master = this.ctx.createGain();
-    this.master.gain.value = 0.7;
-    this.master.connect(this.ctx.destination);
-    this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = 0.16;
-    this.musicGain.connect(this.master);
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.75;
+      this.master.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = 0.16;
+      this.musicGain.connect(this.master);
+    }
+    if (!this._loadingSfx) {
+      this._loadingSfx = true;
+      this.preloadSfx();
+    }
+  }
+
+  async preloadSfx() {
+    await Promise.all(
+      Object.entries(SFX_FILES).map(async ([key, url]) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const arr = await res.arrayBuffer();
+          const buf = await this.ctx.decodeAudioData(arr);
+          this.buffers.set(key, buf);
+        } catch {
+          // keep synthesized fallback if decode fails
+        }
+      })
+    );
+  }
+
+  playBuf(key, vol = 0.85, rateJitter = 0.08) {
+    const buf = this.buffers.get(key);
+    if (!buf || !this.ctx) return false;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * rateJitter;
+    const g = this.ctx.createGain();
+    g.gain.value = vol;
+    src.connect(g);
+    g.connect(this.master);
+    src.start(this.ctx.currentTime);
+    return true;
+  }
+
+  pickBuf(keys, vol = 0.85, rateJitter = 0.08) {
+    const avail = keys.filter((k) => this.buffers.has(k));
+    if (!avail.length) return false;
+    let pick = avail[Math.floor(Math.random() * avail.length)];
+    if (avail.length > 1 && pick === this._lastPick) {
+      const others = avail.filter((k) => k !== this._lastPick);
+      pick = others[Math.floor(Math.random() * others.length)];
+    }
+    this._lastPick = pick;
+    return this.playBuf(pick, vol, rateJitter);
   }
 
   resume() { this.ensure(); if (this.ctx.state === 'suspended') this.ctx.resume(); }
@@ -66,11 +128,21 @@ export class AudioEngine {
     src.start(t); src.stop(t + decay + 0.1);
   }
 
-  sfx_punch1(t) { this.thump(t, 95, 0.16, 0.7); this.noiseHit(t, { cutoff: 1500, decay: 0.1, peak: 0.5 }); }
-  sfx_punch2(t) { this.thump(t, 80, 0.22, 0.9); this.noiseHit(t, { cutoff: 1100, decay: 0.14, peak: 0.65 }); }
-  sfx_punch3(t) { this.thump(t, 65, 0.3, 1.0); this.noiseHit(t, { cutoff: 900, decay: 0.2, peak: 0.8 }); }
-  sfx_kick1(t) { this.thump(t, 110, 0.18, 0.75); this.noiseHit(t, { cutoff: 2400, decay: 0.12, peak: 0.5 }); }
-  sfx_kick2(t) { this.thump(t, 70, 0.28, 1.0); this.noiseHit(t, { cutoff: 1800, decay: 0.18, peak: 0.7 }); }
+  sfx_punch1(t) { if (!this.pickBuf(['punch_0', 'punch_1', 'punch_2', 'punch_3', 'punch_4'], 0.75, 0.1)) { this.thump(t, 95, 0.16, 0.7); this.noiseHit(t, { cutoff: 1500, decay: 0.1, peak: 0.5 }); } }
+  sfx_punch2(t) { if (!this.pickBuf(['punch_0', 'punch_1', 'punch_2', 'punch_3', 'punch_4'], 0.88, 0.08)) { this.thump(t, 80, 0.22, 0.9); this.noiseHit(t, { cutoff: 1100, decay: 0.14, peak: 0.65 }); } }
+  sfx_punch3(t) { if (!this.pickBuf(['punch_3', 'punch_4', 'punch_1', 'punch_0'], 1.0, 0.06)) { this.thump(t, 65, 0.3, 1.0); this.noiseHit(t, { cutoff: 900, decay: 0.2, peak: 0.8 }); } }
+  sfx_kick1(t) { if (!this.pickBuf(['punch_2', 'punch_3', 'punch_4', 'punch_0'], 0.82, 0.09)) { this.thump(t, 110, 0.18, 0.75); this.noiseHit(t, { cutoff: 2400, decay: 0.12, peak: 0.5 }); } }
+  sfx_kick2(t) { if (!this.pickBuf(['punch_3', 'punch_4', 'punch_1'], 1.0, 0.06)) { this.thump(t, 70, 0.28, 1.0); this.noiseHit(t, { cutoff: 1800, decay: 0.18, peak: 0.7 }); } }
+  sfx_mech(t) {
+    if (!this.pickBuf(['mech_1', 'mech_2'], 0.52, 0.07)) {
+      this.sfx_whoosh(t);
+    }
+  }
+  sfx_metal(t) {
+    if (!this.pickBuf(['metal_1', 'metal_2'], 0.98, 0.05)) {
+      this.thump(t, 60, 0.3, 1.0);
+    }
+  }
   sfx_block(t) {
     if (this._lastBlock && t - this._lastBlock < 0.14) return;
     this._lastBlock = t;
@@ -108,13 +180,19 @@ export class AudioEngine {
   }
   sfx_charge(t) { this.sfx_whoosh(t); this.thump(t + 0.1, 60, 0.3, 0.8); }
   sfx_super(t) {
-    this.thump(t, 55, 0.5, 1.0);
-    this.noiseHit(t, { cutoff: 800, decay: 0.4, peak: 0.8, type: 'lowpass' });
-    for (let i = 0; i < 3; i++) this.thump(t + 0.15 * i, 70 - i * 8, 0.25, 0.8);
+    if (!this.pickBuf(['metal_1', 'metal_2'], 1.0, 0.04)) {
+      this.thump(t, 55, 0.5, 1.0);
+      this.noiseHit(t, { cutoff: 800, decay: 0.4, peak: 0.8, type: 'lowpass' });
+      for (let i = 0; i < 3; i++) this.thump(t + 0.15 * i, 70 - i * 8, 0.25, 0.8);
+    }
   }
   sfx_ko(t) {
-    this.thump(t, 45, 0.9, 1.2);
-    this.noiseHit(t, { cutoff: 600, decay: 0.8, peak: 0.9, type: 'lowpass' });
+    if (!this.playBuf('ko', 1.0, 0.0)) {
+      this.thump(t, 45, 0.9, 1.2);
+      this.noiseHit(t, { cutoff: 600, decay: 0.8, peak: 0.9, type: 'lowpass' });
+    } else {
+      this.thump(t, 45, 0.6, 0.8);
+    }
   }
   sfx_launch(t) { this.sfx_whoosh(t); this.thump(t, 75, 0.25, 0.8); }
   sfx_land(t) { this.noiseHit(t, { cutoff: 500, decay: 0.15, peak: 0.4, type: 'lowpass' }); }

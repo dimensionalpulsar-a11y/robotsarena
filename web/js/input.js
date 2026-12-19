@@ -5,7 +5,7 @@ const P1_KEYS = {
   a: 'left', d: 'right', s: 'down', w: 'jump',
   q: 'sidestep_in', e: 'sidestep_out',
   u: 'lp', i: 'hp', j: 'lk', k: 'hk',
-  o: 's1', l: 's2', p: 'super',
+  o: 's1', l: 's2', ' ': 'super',
 };
 const P2_KEYS = {
   arrowleft: 'left', arrowright: 'right', arrowdown: 'down', arrowup: 'jump',
@@ -26,7 +26,8 @@ export class Input {
     this.prevPadAxes = [{}, {}];
 
     addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
+      if (e.code === 'Space') e.preventDefault();
+      const k = e.code === 'Space' ? ' ' : e.key.toLowerCase();
       if (e.repeat) return;
       if (k === 'enter') this.systemQueue.push('confirm');
       if (k === 'escape') this.systemQueue.push('pause');

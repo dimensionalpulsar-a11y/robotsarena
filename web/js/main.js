@@ -10,7 +10,12 @@ import { AudioEngine } from './audio.js';
 import { loadCharacter, loadAnims, loadHDRI, loadFloorSet, instantiateCharacter } from './assets.js';
 
 // ---------- renderer ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  precision: 'highp',
+  stencil: false,
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -68,10 +73,11 @@ const tipTimer = setInterval(() => {
 async function boot() {
   const stageCfg = STAGES[Math.floor(Math.random() * STAGES.length)];
   app.stageIdx = STAGES.indexOf(stageCfg);
+  const titleBot = ROSTER[Math.floor(Math.random() * ROSTER.length)];
   const tasks = [
     buildStage(scene, renderer, stageCfg),
     loadAnims('robot'),
-    loadCharacter(ROSTER[0].id),
+    loadCharacter(titleBot.id),
   ];
   let done = 0;
   const fill = document.getElementById('loadbar-fill');
@@ -81,9 +87,9 @@ async function boot() {
   }))).then(([stageGroup]) => { app.stageGroup = stageGroup; });
   clearInterval(tipTimer);
 
-  // title-screen showpiece: T800 shadowboxing mid-stage
+  // title-screen showpiece: random robot shadowboxing mid-stage
   try {
-    app.previewModel = await makePreview(ROSTER[0], 0, 'idle');
+    app.previewModel = await makePreview(titleBot, 0, 'idle');
   } catch (e) {
     console.warn('Preview load warning:', e);
   }
@@ -119,7 +125,7 @@ function buildSelectGrid() {
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.dataset.idx = i;
-    cell.style.backgroundImage = `url(assets/portraits/${c.portrait || `${c.id}.png`}?v=5)`;
+    cell.style.backgroundImage = `url(assets/portraits/${c.id}.webp?v=6)`;
     const label = document.createElement('span');
     label.innerHTML = `${c.name}<small>${c.company}</small>`;
     cell.appendChild(label);
@@ -294,7 +300,7 @@ addEventListener('keydown', (e) => {
   } else if (app.state === 'select') {
     const phase = app.selectPhase;
     const pickKey = phase === 0 ? 'p1Pick' : 'p2Pick';
-    const cols = 7;
+    const cols = 6;
     let moved = false;
     const isP1 = phase === 0;
     const isL = isP1 ? (k === 'a' || (app.mode === 'arcade' && k === 'arrowleft')) : k === 'arrowleft';
@@ -306,7 +312,7 @@ addEventListener('keydown', (e) => {
     if (isU) { app[pickKey] = (app[pickKey] + ROSTER.length - cols) % ROSTER.length; moved = true; }
     if (isD) { app[pickKey] = (app[pickKey] + cols) % ROSTER.length; moved = true; }
     if (moved) refreshSelect();
-    if (k === 'escape') { app.state = 'title'; removePreview(); makePreview(ROSTER[0], 0, 'guard').then((p) => (app.previewModel = p)); showScreen('title'); return; }
+    if (k === 'escape') { app.state = 'title'; removePreview(); makePreview(ROSTER[Math.floor(Math.random() * ROSTER.length)], 0, 'idle').then((p) => (app.previewModel = p)); showScreen('title'); return; }
     if (k === 'enter') {
       audio.play('confirm');
       if (app.mode === 'versus' && phase === 0) {
@@ -401,7 +407,7 @@ function backToTitle() {
   document.getElementById('title-menu').classList.remove('hidden');
   refreshMenu('title-menu', 0);
   showScreen('title');
-  makePreview(ROSTER[0], 0, 'guard').then((p) => { removePreview(); app.previewModel = p; });
+  makePreview(ROSTER[Math.floor(Math.random() * ROSTER.length)], 0, 'idle').then((p) => { removePreview(); app.previewModel = p; });
 }
 
 function showStageSelect() {
@@ -421,8 +427,8 @@ function refreshStageSelect() {
 function showVsScreen() {
   const p1 = ROSTER[app.p1Pick];
   const p2 = app.mode === 'arcade' ? ROSTER[app.arcadeLadder[app.arcadeIdx]] : ROSTER[app.p2Pick];
-  document.getElementById('vs-portrait-p1').style.backgroundImage = `url(assets/portraits/${p1.portrait || `${p1.id}.png`}?v=5)`;
-  document.getElementById('vs-portrait-p2').style.backgroundImage = `url(assets/portraits/${p2.portrait || `${p2.id}.png`}?v=5)`;
+  document.getElementById('vs-portrait-p1').style.backgroundImage = `url(assets/portraits/${p1.id}.webp?v=6)`;
+  document.getElementById('vs-portrait-p2').style.backgroundImage = `url(assets/portraits/${p2.id}.webp?v=6)`;
   document.getElementById('vs-name-p1').textContent = p1.name;
   document.getElementById('vs-name-p2').textContent = p2.name;
   document.getElementById('vs-stage').textContent = STAGES[app.stageIdx].name;

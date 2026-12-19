@@ -32,7 +32,8 @@ export class Fighter {
     this.state = S.IDLE;
     this.health = charCfg.health;
     this.maxHealth = charCfg.health;
-    this.meter = 0;
+    this.meter = 0; // 3 bars (33 = 9 hits, 66 = 12 hits, 100 = 15 hits)
+    this.wear = 0;
     this.combo = 0;
     this.comboDmg = 0;
     this.stateTime = 0;
@@ -83,6 +84,9 @@ export class Fighter {
       else if (n.endsWith('rightforearm')) this.bones.rightForeArm = o;
     });
     this.root.position.set(this.x, 0, 0);
+    this.superGlow = new THREE.PointLight(0xffd24d, 0, 3.6);
+    this.superGlow.position.set(0, 1.15, 0);
+    this.root.add(this.superGlow);
     this.setFacing(this.side, true);
     this.play('guard', { loop: true, fade: 0 });
   }
@@ -97,6 +101,7 @@ export class Fighter {
     }
     if (this.current === action && loop) return action;
     action.reset();
+    action.paused = false;
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
     action.clampWhenFinished = clamp;
     action.timeScale = speed;
@@ -149,7 +154,14 @@ export class Fighter {
       case S.BLOCK: this.play('block', { loop: false, clamp: true, speed: 2.2, ...animOpts }); break;
       case S.DASH: this.play('dash', { loop: true, speed: 1.35, fade: 0.08 }); break;
       case S.EVADE: this.play('roll', { loop: false, speed: 1.6, fade: 0.08 }); break;
-      case S.KO: this.play('ko', { loop: false, clamp: true, speed: 1.1, fade: 0.12 }); break;
+      case S.KO:
+        this._recoil = null;
+    if (this.current) this.current.paused = false;
+        this.crouchBlend = 0;
+        this.guardBlend = 0;
+        this.sidestepTimer = 0;
+        if (this.current) this.current.paused = true;
+        break;
       case S.VICTORY: this.play(Math.random() < 0.5 ? 'victory_dance' : 'victory_yes', { loop: true, fade: 0.3 }); break;
       case S.INTRO: this.play('taunt', { loop: true, fade: 0.1 }); break;
       case S.DOWN: break;
@@ -216,9 +228,39 @@ export class Fighter {
     });
   }
 
+  setWear(v) {
+    this.wear = THREE.MathUtils.clamp(v, 0, 1);
+    if (!this.model) return;
+    this.model.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m.userData?.damageUniform) m.userData.damageUniform.value = this.wear;
+        m.roughness = 0.45 + this.wear * 0.38;
+      }
+    });
+  }
+
+  getSuperTier() {
+    if (this.meter >= 99) return { tier: 3, cost: 100, hits: 15 };
+    if (this.meter >= 66) return { tier: 2, cost: 66, hits: 12 };
+    if (this.meter >= 33) return { tier: 1, cost: 33, hits: 9 };
+    return null;
+  }
+
   tryAttack(moveName, now) {
     const move = MOVES[moveName];
     if (!move) return false;
+    if (moveName === 'super') {
+      if (!this.getSuperTier()) return false;
+      if (this.state === S.ATTACK && this.move?.name === 'super') return false;
+      if (![S.KO, S.DOWN, S.GETUP, S.FROZEN, S.LAUNCHED].includes(this.state)) {
+        if (this.y <= 0.3) this.y = 0;
+        this.vy = 0;
+        this.startAttack('super', now);
+        return true;
+      }
+      return false;
+    }
     // chain follow-ups are allowed out of an in-progress attack
     if (this.state === S.ATTACK) {
       if (this.chainWindow > 0 && this.chainNext(moveName)) {
@@ -235,7 +277,6 @@ export class Fighter {
       }
       return false;
     }
-    if (moveName === 'super' && this.meter < FIGHT.maxMeter) return false;
     this.startAttack(moveName, now);
     return true;
   }
@@ -243,20 +284,39 @@ export class Fighter {
   chainNext(requested) {
     const cur = this.move?.name;
     if (!cur) return null;
-    if (this.kit?.chains && this.kit.chains[cur]) {
-      return this.kit.chains[cur];
-    }
-    if (requested === 'jab') {
-      const jabOrder = { jab: 'cross', cross: 'hook', hook: 'uppercut' };
-      return jabOrder[cur] || null;
-    }
-    if (this.move?.name === 'kick_front' && ['kick_front', 'kick_round'].includes(requested)) return 'kick_round';
-    if (this.move?.name === 'kick_round' && ['kick_front', 'kick_round'].includes(requested)) return 'sweep';
-    return null;
+    const legMoves = ['kick_front', 'kick_round', 'sweep', 'teep', 'body_kick', 'knee'];
+    const isLegReq = legMoves.includes(requested);
+    const pool = isLegReq ? (this.kit?.legPool || legMoves) : (this.kit?.armPool || ['jab', 'cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'uppercut']);
+    const choices = pool.filter((m) => m !== cur && MOVES[m]);
+    if (!choices.length) return null;
+    return choices[Math.floor(Math.random() * choices.length)];
   }
 
   startAttack(moveName, now) {
     const move = { ...MOVES[moveName], name: moveName };
+    let superCost = 0;
+    if (moveName === 'super') {
+      const tier = this.getSuperTier() || { cost: 33, hits: 9 };
+      superCost = tier.cost;
+      const baseSeq = this.kit?.superSeq?.length ? this.kit.superSeq : ['jab', 'cross', 'strike_a', 'kick_front', 'kick_round'];
+      const extraPool = [...(this.kit?.armPool || []), ...(this.kit?.legPool || [])];
+      const seq = [];
+      for (let i = 0; i < tier.hits; i++) {
+        seq.push(baseSeq[i] || extraPool[i % Math.max(1, extraPool.length)] || 'cross');
+      }
+      this._activeSuperSeq = seq;
+      const stepSec = 0.22; // crisp, fast, well-defined kata strikes
+      move.multihit = Array.from({ length: tier.hits }, (_, i) => 0.14 + i * stepSec);
+      move.active = tier.hits * stepSec + 0.18;
+      move.total = 0.14 + tier.hits * stepSec + 0.24;
+      move.dmg = 22 + tier.hits * 2.4;
+      move.sfx = 'metal';
+      this.crouching = false;
+      this.blocking = false;
+      this.crouchBlend = 0;
+      this.guardBlend = 0;
+      this.sidestepTimer = 0;
+    }
     this.move = move;
     this.moveHit = false;
     this.multihitIdx = 0;
@@ -268,8 +328,13 @@ export class Fighter {
     this.stateTime = 0;
     const clipDur = this.clipDuration(move.anim);
     const speed = clipDur / move.total;
-    this.play(move.anim, { loop: false, speed, fade: 0.07, clamp: true });
-    if (moveName === 'super') this.meter = 0;
+    this.play(move.anim, { loop: false, speed, fade: 0.06, clamp: true });
+    if (moveName === 'super') {
+      this.meter = Math.max(0, this.meter - superCost);
+      // Subtle golden-yellow silhouette aura around the character during Super
+      this.setTint(0xffdf6b, 0xffaa00, 0.55);
+      if (this.superGlow) this.superGlow.intensity = 2.6;
+    }
     if (move.air) this.airAttack = true;
     return true;
   }
@@ -333,6 +398,10 @@ export class Fighter {
   }
 
   receiveHit(move, attacker, now) {
+    if (this.superGlow && this.superGlow.intensity > 0) {
+      this.superGlow.intensity = 0;
+      this.clearTint();
+    }
     const blocked = this.isBlockingAgainst(move);
     let power = attacker.cfg.power;
     let shatter = false;
@@ -347,7 +416,8 @@ export class Fighter {
     if (blocked) {
       const chip = (move.chip || 0);
       this.health = Math.max(0.01, this.health - chip); // chip cannot KO
-      this.meter = Math.min(FIGHT.maxMeter, this.meter + 3);
+      this.setWear(this.wear + 0.035);
+      this.meter = Math.min(FIGHT.maxMeter, this.meter + 1.5);
       this.hitstunUntil = now + move.blockstun;
       this.vx = atkFx * move.push * 2.2;
       this.vz = atkFz * move.push * 2.2;
@@ -359,8 +429,11 @@ export class Fighter {
     const scale = Math.max(0.5, 1 - 0.12 * attacker.combo);
     const dmg = move.dmg * power * scale;
     this.health = Math.max(0, this.health - dmg);
-    this.meter = Math.min(FIGHT.maxMeter, this.meter + dmg * 0.7);
-    attacker.meter = Math.min(FIGHT.maxMeter, attacker.meter + dmg * 1.0 + (move.meterGain || 0));
+    this.setWear(this.wear + (dmg / this.maxHealth) * 0.95 + 0.08);
+    this.meter = Math.min(FIGHT.maxMeter, this.meter + dmg * 0.28);
+    if (move.name !== 'super') {
+      attacker.meter = Math.min(FIGHT.maxMeter, attacker.meter + dmg * 0.42 + (move.meterGain || 0));
+    }
     attacker.combo += 1;
     attacker.comboDmg += dmg;
     this.hitstunUntil = now + move.hitstun;
@@ -506,9 +579,14 @@ export class Fighter {
         const m = this.move;
         if (m.multihit && this.multihitIdx !== this._superPlayedIdx) {
           this._superPlayedIdx = this.multihitIdx;
-          const seq = this.kit?.superSeq || ['jab', 'cross', 'strike_a', 'kick_front', 'kick_round'];
+          const seq = this._activeSuperSeq || this.kit?.superSeq || ['jab', 'cross', 'strike_a', 'kick_front', 'kick_round'];
           const animKey = seq[Math.min(this.multihitIdx, seq.length - 1)];
-          if (animKey) this.play(animKey, { loop: false, speed: 1.65, fade: 0.05, clamp: true });
+          if (animKey) {
+            const kataDur = 0.23;
+            const clipDur = this.clipDuration(animKey);
+            const spd = Math.max(1.8, clipDur / kataDur);
+            this.play(animKey, { loop: false, speed: spd, fade: 0.04, clamp: true });
+          }
         }
         // teleport specials: vanish, reappear behind the opponent
         if (m.teleport) {
@@ -538,7 +616,11 @@ export class Fighter {
           if (this.y === 0 && this.vy < 0) this.vy = 0;
         }
         // scripted forward motion along 3D facing (fx, fz)
-        if (m.dash && this.stateTime > m.startup * 0.5 && this.stateTime < m.startup + m.active) {
+        if (m.name === 'super') {
+          const rushSpd = dist > 0.85 ? 4.4 * this.cfg.speed : 0.8;
+          this.vx = fx * rushSpd;
+          this.vz = fz * rushSpd;
+        } else if (m.dash && this.stateTime > m.startup * 0.5 && this.stateTime < m.startup + m.active) {
           this.vx = fx * m.dash;
           this.vz = fz * m.dash;
         } else if (m.lunge && this.stateTime < m.startup + m.active) {
@@ -558,6 +640,10 @@ export class Fighter {
         this.chainWindow = (this.stateTime > m.startup + m.active && this.stateTime < m.total - 0.05 && this.moveHit) ? 1 : 0;
         if (this.stateTime >= m.total) {
           if (m.teleport) this.setOpacity(1);
+          if (m.name === 'super') {
+            this.clearTint();
+            if (this.superGlow) this.superGlow.intensity = 0;
+          }
           this.move = null;
           this.setState(this.airAttack ? S.JUMP : S.IDLE, { fade: 0.22 });
         }
@@ -645,21 +731,34 @@ export class Fighter {
     }
 
     this.root.position.set(this.x, this.y, this.z);
-    if (this.state !== S.FROZEN) this.mixer.update(dt); // frozen solid = no animation
+    if (this.state === S.KO) {
+      this.root.rotation.x = -Math.min(Math.PI * 0.46, this.stateTime * 3.2);
+      return;
+    }
+    if (this.state !== S.FROZEN) this.mixer.update(dt); // frozen/KO = no idle breathing animation
 
-    // Smooth procedural Crouch (S) and High Guard (walking back / blocking)
-    const wantCrouch = (this.crouching || this.state === S.CROUCH) && this.y <= 0.05 && this.state !== S.KO ? 1 : 0;
+    // Smooth procedural Crouch (S), Low-Kick leg extension (sweep), and High Guard (walking back / blocking)
+    const isSweep = this.state === S.ATTACK && this.move?.name === 'sweep';
+    const wantCrouch = ((this.crouching || this.state === S.CROUCH || isSweep) && this.y <= 0.05 && this.state !== S.KO) ? 1 : 0;
     const wantGuard = (this.blocking || this.state === S.BLOCK) && ![S.ATTACK, S.HIT, S.KO, S.DOWN].includes(this.state) ? 1 : 0;
     this.crouchBlend += (wantCrouch - (this.crouchBlend || 0)) * Math.min(1, dt * 14);
     this.guardBlend += (wantGuard - (this.guardBlend || 0)) * Math.min(1, dt * 16);
     const b = this.bones || {};
-    if (this.crouchBlend > 0.01) {
+    const sweepExt = isSweep ? Math.sin(Math.min(1, Math.max(0, (this.stateTime - 0.06) / (this.move.total - 0.12))) * Math.PI) : 0;
+    if (this.crouchBlend > 0.01 || sweepExt > 0.01) {
       const c = this.crouchBlend;
       if (b.leftUpLeg) b.leftUpLeg.rotation.x += c * 0.78;
-      if (b.rightUpLeg) b.rightUpLeg.rotation.x += c * 0.78;
       if (b.leftLeg) b.leftLeg.rotation.x -= c * 1.38;
-      if (b.rightLeg) b.rightLeg.rotation.x -= c * 1.38;
-      if (b.spine) b.spine.rotation.x += c * 0.24;
+      if (sweepExt > 0.01) {
+        // Extend kicking leg straight forward along the floor during crouched low kick
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x = THREE.MathUtils.lerp(b.rightUpLeg.rotation.x + c * 0.78, 1.32, sweepExt);
+        if (b.rightLeg) b.rightLeg.rotation.x = THREE.MathUtils.lerp(b.rightLeg.rotation.x - c * 1.38, -0.05, sweepExt);
+        if (b.spine) b.spine.rotation.x += c * 0.16 - sweepExt * 0.22;
+      } else {
+        if (b.rightUpLeg) b.rightUpLeg.rotation.x += c * 0.78;
+        if (b.rightLeg) b.rightLeg.rotation.x -= c * 1.38;
+        if (b.spine) b.spine.rotation.x += c * 0.24;
+      }
       this.root.position.y = this.y - c * 0.26;
     }
     if (this.guardBlend > 0.01) {
@@ -677,6 +776,7 @@ export class Fighter {
       this._recoil.t += dt;
       if (this._recoil.t >= this._recoil.dur) {
         this._recoil = null;
+    if (this.current) this.current.paused = false;
     this.crouchBlend = 0;
     this.guardBlend = 0;
     this.crouching = false;
@@ -708,8 +808,9 @@ export class Fighter {
     }
   }
 
-  resetForRound(side) {
+  resetForRound(side, roundNum = 1) {
     this.clearTint();
+    if (this.superGlow) this.superGlow.intensity = 0;
     this.setOpacity(1);
     this._pullTo = null;
     this.frozenUntil = 0;
@@ -718,7 +819,8 @@ export class Fighter {
     this.crouchBlend = 0;
     this.guardBlend = 0;
     this.health = this.maxHealth;
-    this.meter = Math.min(this.meter, 40);
+    this.meter = Math.min(FIGHT.maxMeter, this.meter);
+    this.setWear(roundNum <= 1 ? 0 : Math.min(0.85, Math.max(this.wear * 0.85, (roundNum - 1) * 0.25)));
     this.combo = 0; this.comboDmg = 0;
     this.x = side === 1 ? -1.9 : 1.9;
     this.y = 0; this.z = 0;
@@ -731,6 +833,7 @@ export class Fighter {
     this.root.rotation.x = 0;
     this.root.rotation.z = 0;
     this._recoil = null;
+    if (this.current) this.current.paused = false;
     this.crouchBlend = 0;
     this.guardBlend = 0;
     this.crouching = false;

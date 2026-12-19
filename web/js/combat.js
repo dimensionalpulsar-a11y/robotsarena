@@ -48,8 +48,9 @@ export class Combat {
     if (m.multihit) {
       const idx = attacker.multihitIdx;
       if (idx < m.multihit.length && t >= m.multihit[idx]) {
+        const isFinal = idx === m.multihit.length - 1;
         attacker.multihitIdx++;
-        this.tryConnect(attacker, { ...m, dmg: m.dmg / m.multihit.length, name: m.name }, now, idx === m.multihit.length - 1);
+        this.tryConnect(attacker, { ...m, dmg: m.dmg / m.multihit.length, knockdown: isFinal && m.knockdown, hitstun: isFinal ? m.hitstun : 0.45, name: m.name }, now, isFinal);
       }
       return;
     }
@@ -68,7 +69,7 @@ export class Combat {
     const fwdDist = toDefX * fx + toDefZ * fz; // >0 = in front along attack line
     const latDist = Math.abs(-toDefX * fz + toDefZ * fx); // perpendicular offset (sidestep!)
     const dy = Math.abs(defender.y - attacker.y);
-    const isKick = ['kick_front', 'kick_round', 'sweep', 'air_kick'].includes(m.name) || (m.sfx && m.sfx.startsWith('kick'));
+    const isKick = ['kick_front', 'kick_round', 'sweep', 'air_kick', 'teep', 'body_kick', 'knee'].includes(m.name) || (m.sfx && m.sfx.startsWith('kick'));
     const rangeMult = isKick ? (attacker.cfg.kickRange || 1) : (attacker.cfg.punchRange || 1);
     const effRange = m.range * rangeMult;
     if (fwdDist < -0.2 || fwdDist > effRange + HURT_RADIUS) return false;
