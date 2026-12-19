@@ -44,9 +44,9 @@ export class FightSession {
     this.f1.resetForRound(1, this.round);
     this.f2.resetForRound(-1, this.round);
     this.camVirtualDir.set(0, 1);
-    const startDist = this.camera.aspect < 1 ? 5.5 : 4.6;
+    const startDist = this.camera.aspect < 1 ? 7.2 : 4.6;
     this.camPos.set(0, 1.35, startDist);
-    this.camTarget.set(0, this.camera.aspect < 1 ? 0.95 : 1.15, 0);
+    this.camTarget.set(0, this.camera.aspect < 1 ? 0.9 : 1.15, 0);
     this.combat.clearProjectiles();
     this.timer = FIGHT.roundTime;
     this.phase = PHASE.INTRO;
@@ -316,8 +316,12 @@ export class FightSession {
     }
 
     let dist = THREE.MathUtils.clamp(2.9 + sep * 0.55, 3.3, 6.4) - this.fx.punch * 0.45;
-    if (isPortrait) dist *= 1.16;
-    let targetY = THREE.MathUtils.clamp(1.28 + sep * 0.08 + Math.max(f1.y, f2.y) * 0.3, 1.32, 2.05) - (isPortrait ? 0.14 : 0);
+    if (isPortrait) {
+      const halfTanH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5)) * Math.max(this.camera.aspect, 0.42);
+      const neededDist = (sep * 0.5 + 1.35) / Math.max(halfTanH, 0.25);
+      dist = Math.max(dist * 1.45, Math.min(neededDist, 11.2)) - this.fx.punch * 0.3;
+    }
+    let targetY = THREE.MathUtils.clamp(1.28 + sep * 0.08 + Math.max(f1.y, f2.y) * 0.3, 1.32, 2.05) - (isPortrait ? 0.1 : 0);
 
     if (this.phase === PHASE.ROUND_END && this.phaseTime < 1.6) {
       const loser = this.roundWinner === f1 ? f2 : f1;

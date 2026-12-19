@@ -39,7 +39,11 @@ export async function buildStage(scene, renderer, stageCfg) {
   group.add(ring);
 
   // lighting
-  const isMobileGPU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia('(pointer: coarse)').matches;
+  const isMobileGPU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || navigator.userAgentData?.platform === 'Android'
+    || matchMedia('(pointer: coarse)').matches
+    || ('ontouchstart' in window && matchMedia('(any-pointer: coarse)').matches)
+    || (navigator.maxTouchPoints > 1 && /Linux/i.test(navigator.userAgent));
   const shadowSize = isMobileGPU ? 1024 : 2048;
   const key = new THREE.DirectionalLight(stageCfg.key.color, stageCfg.key.intensity);
   key.position.set(...stageCfg.key.pos);

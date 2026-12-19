@@ -10,12 +10,12 @@ import { AudioEngine } from './audio.js';
 import { loadCharacter, loadAnims, loadHDRI, loadFloorSet, instantiateCharacter } from './assets.js';
 
 const urlParams = new URLSearchParams(location.search);
-const isAndroidUA = /Android/i.test(navigator.userAgent);
-const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
-const isMobileGPU = isAndroidUA || isTouchDevice;
+const isAndroidUA = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && matchMedia('(any-pointer: coarse)').matches);
+const isMobileGPU = isAndroidUA || /iPhone|iPad|iPod/i.test(navigator.userAgent) || isTouchDevice || (navigator.maxTouchPoints > 1 && /Linux/i.test(navigator.userAgent));
 if (isTouchDevice) document.body.classList.add('is-touch');
 
-// ---------- renderer (hardware-accelerated GPU pipeline + Android tuning) ----------
+// ---------- renderer (hardware-accelerated GPU pipeline + Android tuning in 16:9 and 9:16) ----------
 const renderer = new THREE.WebGLRenderer({
   antialias: !isMobileGPU,
   alpha: false,
@@ -25,7 +25,7 @@ const renderer = new THREE.WebGLRenderer({
   preserveDrawingBuffer: false,
   failIfMajorPerformanceCaveat: false,
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobileGPU ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobileGPU ? 1.35 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = isMobileGPU ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -527,7 +527,9 @@ function tick() {
   }
 
   // adaptive quality: drop pixel ratio if struggling
-  if (dt > 1 / 25) { if (++slowFrames === 60) renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25)); }
+  if (dt > 1 / 25) {
+    if (++slowFrames === 45) renderer.setPixelRatio(Math.min(devicePixelRatio, isMobileGPU ? 1.05 : 1.25));
+  }
 
   const stage = scene.getObjectByName('stage');
   if (stage) {
