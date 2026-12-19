@@ -44,9 +44,10 @@ export class FightSession {
     this.f1.resetForRound(1, this.round);
     this.f2.resetForRound(-1, this.round);
     this.camVirtualDir.set(0, 1);
-    const startDist = this.camera.aspect < 1 ? 7.2 : 4.6;
-    this.camPos.set(0, 1.35, startDist);
-    this.camTarget.set(0, this.camera.aspect < 1 ? 0.9 : 1.15, 0);
+    const isPortrait = this.camera.aspect < 1;
+    const startDist = isPortrait ? 10.6 : 7.4;
+    this.camPos.set(0, isPortrait ? 1.85 : 1.75, startDist);
+    this.camTarget.set(0, isPortrait ? 0.92 : 1.12, 0);
     this.combat.clearProjectiles();
     this.timer = FIGHT.roundTime;
     this.phase = PHASE.INTRO;
@@ -315,13 +316,14 @@ export class FightSession {
       this.camVirtualDir.set(perpX, perpZ).normalize();
     }
 
-    let dist = THREE.MathUtils.clamp(2.9 + sep * 0.55, 3.3, 6.4) - this.fx.punch * 0.45;
-    if (isPortrait) {
-      const halfTanH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5)) * Math.max(this.camera.aspect, 0.42);
-      const neededDist = (sep * 0.5 + 1.35) / Math.max(halfTanH, 0.25);
-      dist = Math.max(dist * 1.45, Math.min(neededDist, 11.2)) - this.fx.punch * 0.3;
-    }
-    let targetY = THREE.MathUtils.clamp(1.28 + sep * 0.08 + Math.max(f1.y, f2.y) * 0.3, 1.32, 2.05) - (isPortrait ? 0.1 : 0);
+    // Wide zoom-out framing across PC 16:9, Android 16:9, and Android 9:16:
+    // keep breathing room behind both fighters and open smoothly when stepping back.
+    const halfTanH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5)) * Math.max(this.camera.aspect, 0.42);
+    const sideMargin = isPortrait ? 1.65 : 2.15;
+    const fitDist = (sep * 0.5 + sideMargin) / Math.max(halfTanH, 0.25);
+    const baseDist = isPortrait ? (6.4 + sep * 1.15) : (4.8 + sep * 0.72);
+    let dist = THREE.MathUtils.clamp(Math.max(baseDist, fitDist), isPortrait ? 8.2 : 5.8, isPortrait ? 19.8 : 13.5) - this.fx.punch * 0.3;
+    let targetY = THREE.MathUtils.clamp(1.32 + dist * 0.068 + Math.max(f1.y, f2.y) * 0.3, 1.45, 2.55) - (isPortrait ? 0.08 : 0);
 
     if (this.phase === PHASE.ROUND_END && this.phaseTime < 1.6) {
       const loser = this.roundWinner === f1 ? f2 : f1;

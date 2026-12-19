@@ -730,6 +730,10 @@ export class Fighter {
         this.z += nz * push;
         op.x -= nx * push;
         op.z -= nz * push;
+        const ad1 = Math.hypot(this.x, this.z);
+        if (ad1 > FIGHT.stageHalfWidth) { const s = FIGHT.stageHalfWidth / ad1; this.x *= s; this.z *= s; }
+        const ad2 = Math.hypot(op.x, op.z);
+        if (ad2 > FIGHT.stageHalfWidth) { const s = FIGHT.stageHalfWidth / ad2; op.x *= s; op.z *= s; }
       }
     }
 

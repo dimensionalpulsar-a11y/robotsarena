@@ -46,7 +46,7 @@ const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 12
 camera.position.set(0, 1.4, 4.6);
 
 const ICON_ANDROID = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.45.45 0 0 0-.16-.61.45.45 0 0 0-.62.16l-1.87 3.23A11.43 11.43 0 0 0 12 8c-1.73 0-3.37.38-4.79 1.08L5.34 5.85a.45.45 0 0 0-.62-.16.45.45 0 0 0-.16.61L6.4 9.48A10.6 10.6 0 0 0 1 18h22a10.6 10.6 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>`;
-const ICON_WINDOWS = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l8-1.1v7.1H3V5.5zm9-1.25L21 3v8.5h-9V4.25zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.25V12.5z"/></svg>`;
+const ICON_CHROME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/><line x1="12" y1="8.4" x2="20.6" y2="8.4"/><line x1="8.9" y1="13.8" x2="4.6" y2="6.3"/><line x1="15.1" y1="13.8" x2="10.8" y2="21.3"/></svg>`;
 
 let forcedLayout = urlParams.get('android') === '1' ? '9x16' : (urlParams.get('desktop') === '1' ? '16x9' : null);
 
@@ -84,8 +84,8 @@ function updateViewportSize() {
 
   const modeBtn = document.getElementById('mode-btn');
   if (modeBtn) {
-    modeBtn.innerHTML = portraitMode ? ICON_WINDOWS : ICON_ANDROID;
-    modeBtn.title = portraitMode ? 'Cambiar a versión Windows (16:9)' : 'Cambiar a versión Android (9:16)';
+    modeBtn.innerHTML = portraitMode ? ICON_ANDROID : ICON_CHROME;
+    modeBtn.title = portraitMode ? 'Android 9:16 activo — cambiar a Chrome 16:9' : 'Chrome 16:9 activo — cambiar a Android 9:16';
     modeBtn.classList.toggle('active-mode', portraitMode);
   }
 }
