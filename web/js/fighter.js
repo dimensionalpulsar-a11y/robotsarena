@@ -153,9 +153,14 @@ export class Fighter {
       case S.WALK_F: this.play('walk', { loop: true, speed: 1.25 * this.cfg.speed, ...animOpts }); break;
       case S.WALK_B: this.play('walk', { loop: true, speed: -1.05 * this.cfg.speed, from: this.clipDuration('walk') - 0.01, ...animOpts }); break;
       case S.CROUCH: this.play('crouch', { loop: true, ...animOpts }); break;
-      case S.BLOCK: this.play('block', { loop: false, clamp: true, speed: 2.2, ...animOpts }); break;
+      case S.BLOCK: {
+        const bAnim = animOpts.anim || 'block';
+        const bFrom = bAnim === 'body_block' ? 0.85 : 0.90;
+        this.play(bAnim, { loop: false, clamp: true, speed: 2.8, from: bFrom, fade: 0.06, ...animOpts });
+        break;
+      }
       case S.DASH: this.play('dash', { loop: true, speed: 1.35, fade: 0.08 }); break;
-      case S.EVADE: this.play('roll', { loop: false, speed: 1.6, fade: 0.08 }); break;
+      case S.EVADE: this.play('roll', { loop: false, speed: 3.4, fade: 0.06 }); break;
       case S.KO:
         this._recoil = null;
     if (this.current) this.current.paused = false;
@@ -164,8 +169,17 @@ export class Fighter {
         this.sidestepTimer = 0;
         if (this.current) this.current.paused = true;
         break;
-      case S.VICTORY: this.play(Math.random() < 0.5 ? 'victory_dance' : 'victory_yes', { loop: true, fade: 0.3 }); break;
-      case S.INTRO: this.play('taunt', { loop: true, fade: 0.1 }); break;
+      case S.VICTORY: {
+        const wins = ['victory_yes', 'victory_dance', 'entry'];
+        const pick = wins[Math.floor(Math.random() * wins.length)];
+        this.play(pick, { loop: true, speed: pick === 'entry' ? 2.0 : 1.2, fade: 0.25 });
+        break;
+      }
+      case S.INTRO: {
+        const useEntry = Math.random() < 0.55;
+        this.play(useEntry ? 'entry' : 'taunt', { loop: true, speed: useEntry ? 2.6 : 1.4, fade: 0.12 });
+        break;
+      }
       case S.DOWN: break;
       default: break;
     }
@@ -286,7 +300,7 @@ export class Fighter {
   chainNext(requested) {
     const cur = this.move?.name;
     if (!cur) return null;
-    const legMoves = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee', 'single_leg', 'double_leg'];
+    const legMoves = ['kick_front', 'kick_round', 'sweep', 'low_kick', 'teep', 'body_kick', 'knee', 'clinch_knee', 'martelo', 'spin_kick', 'hurricane_kick', 'single_leg', 'double_leg'];
     const isLegReq = legMoves.includes(requested);
     if (isLegReq && (this.crouching || requested === 'sweep')) return 'sweep';
     const pool = isLegReq ? (this.kit?.legPool || legMoves) : (this.kit?.armPool || ['jab', 'cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'uppercut']);
@@ -347,6 +361,7 @@ export class Fighter {
     this.sidestepDir = dir;
     this.sidestepTimer = 0.28;
     this.invulnUntil = Math.max(this.invulnUntil || 0, now + 0.24);
+    this.play('roll', { loop: false, speed: 3.6, fade: 0.05 });
     const { dist } = this.toOpponentXZ();
     const counter = !!(op && op.state === S.ATTACK && dist < 2.35);
     return { ok: true, counter };
@@ -425,7 +440,8 @@ export class Fighter {
       this.vx = atkFx * move.push * 2.2;
       this.vz = atkFz * move.push * 2.2;
       this._recoil = { t: 0, dur: 0.14, zone: 'block', side: Math.random() < 0.5 ? 1 : -1 };
-      this.setState(S.BLOCK);
+      const blockAnim = (move.hitAnim === 'hit_body' || move.height === 'low' || this.crouching) ? 'body_block' : 'block';
+      this.setState(S.BLOCK, { anim: blockAnim });
       return { blocked: true, dmg: chip };
     }
     // damage scaling by combo depth
@@ -481,7 +497,8 @@ export class Fighter {
       this.vz = atkFz * move.push * 3.2;
       const zone = move.height === 'low' ? 'low' : (move.hitAnim === 'hit_body' ? 'body' : 'head');
       this._recoil = { t: 0, dur: 0.24, zone, side: Math.random() < 0.5 ? 1 : -1 };
-      this.play(move.hitAnim === 'hit_body' ? 'hit_body' : 'hit_head', { loop: false, speed: 1.7, fade: 0.05 });
+      const isBody = move.hitAnim === 'hit_body';
+      this.play(isBody ? 'hit_body' : 'hit_head', { loop: false, speed: isBody ? 2.4 : 1.8, fade: 0.04 });
     }
     return { dmg, shatter };
   }
@@ -525,6 +542,9 @@ export class Fighter {
       this.vz = rz * this.sidestepDir * sidestepSpeed;
       // slight lateral lean in local X/Z
       this.root.rotation.z = -p * 0.22 * this.sidestepDir;
+      if (this.sidestepTimer === 0 && this.state === S.IDLE) {
+        this.play('guard', { loop: true, fade: 0.14 });
+      }
     } else {
       this.root.rotation.z = 0;
     }
@@ -580,7 +600,7 @@ export class Fighter {
         break;
       case S.ATTACK: {
         const m = this.move;
-        if (m.multihit && this.multihitIdx !== this._superPlayedIdx) {
+        if (m.name === 'super' && m.multihit && this.multihitIdx !== this._superPlayedIdx) {
           this._superPlayedIdx = this.multihitIdx;
           const seq = this._activeSuperSeq || this.kit?.superSeq || ['jab', 'cross', 'strike_a', 'kick_front', 'kick_round'];
           const animKey = seq[Math.min(this.multihitIdx, seq.length - 1)];

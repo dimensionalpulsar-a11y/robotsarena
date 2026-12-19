@@ -6,33 +6,33 @@ export const TAGLINE = 'CHAMPIONS NEVER DIE';
 export const ROSTER = [
   {
     id: 't800', name: 'T800', company: 'Cyberdyne Systems', title: 'Cyberdyne Systems · Striker Equilibrado', gender: 'robot',
-    desc: 'Chasis de titanio balanceado: mayor alcance en patadas, boxeo preciso y salto contenido.',
-    accent: '#00d4ff', specials: ['Elbow Combo', 'Lead Uppercut'], speed: 1.02, power: 1.05, jump: 0.90, punchRange: 0.98, kickRange: 1.24, health: 105,
+    desc: 'Chasis de titanio balanceado: boxeo rápido, ráfagas Fist Fight y patadas de largo alcance.',
+    accent: '#00d4ff', specials: ['Fist Barrage', 'Lead Uppercut'], speed: 1.02, power: 1.05, jump: 0.90, punchRange: 0.98, kickRange: 1.24, health: 105,
   },
   {
     id: 'atlas', name: 'ATLAS', company: 'Boston Dynamics', title: 'Boston Dynamics · Hidráulico de Salto', gender: 'robot',
-    desc: 'Más lento al caminar, pero gran salto hidráulico, rodillas en clinch y derribo Double Leg.',
-    accent: '#3b82f6', specials: ['Clinch Knee', 'Double Leg'], speed: 0.86, power: 1.18, jump: 1.26, punchRange: 0.96, kickRange: 1.26, health: 115,
+    desc: 'Gran salto hidráulico, cabezazo de impacto, Chapa-Giratoria y derribo Double Leg.',
+    accent: '#3b82f6', specials: ['Headbutt', 'Double Leg'], speed: 0.86, power: 1.18, jump: 1.26, punchRange: 0.96, kickRange: 1.26, health: 115,
   },
   {
     id: 'tesla', name: 'TESLA', company: 'Tesla Optimus', title: 'Tesla Optimus · Velocidad & Precisión', gender: 'robot',
-    desc: 'Unidad veloz con mayor alcance en puños, codos rápidos y entrada explosiva Single Leg.',
-    accent: '#f59e0b', specials: ['Lead Elbow', 'Single Leg'], speed: 1.22, power: 0.92, jump: 0.95, punchRange: 1.22, kickRange: 0.96, health: 95,
+    desc: 'Unidad veloz con ráfagas al cuerpo, codos precisos y entrada explosiva Single Leg.',
+    accent: '#f59e0b', specials: ['Body Flurry', 'Single Leg'], speed: 1.22, power: 0.92, jump: 0.95, punchRange: 1.22, kickRange: 0.96, health: 95,
   },
   {
-    id: 'agility', name: 'AGILITY', company: 'Agility Robotics', title: 'Agility Robotics · Acróbata Bípedo', gender: 'robot',
-    desc: 'El más rápido y con gran brinco en la arena; patadas a la cabeza y derribo Single Leg.',
-    accent: '#10b981', specials: ['Single Leg', 'Head Kick'], speed: 1.28, power: 0.88, jump: 1.34, punchRange: 1.00, kickRange: 1.06, health: 92,
+    id: 'agility', name: 'AGILITY', company: 'Agility Robotics', title: 'Agility Robotics · Acróbata Capoeira', gender: 'robot',
+    desc: 'El más ágil de la arena: Martelo, Chapa-Giratoria y Hurricane Kick giratorio.',
+    accent: '#10b981', specials: ['Chapa-Giratoria', 'Hurricane Kick'], speed: 1.28, power: 0.88, jump: 1.34, punchRange: 1.00, kickRange: 1.06, health: 92,
   },
   {
     id: 'xpen', name: 'XPEN IRON', company: 'XPENG Robotics', title: 'XPENG Robotics · Blindaje Pesado', gender: 'robot',
-    desc: 'Tanque blindado lento y de poco brinco, con ganchos de largo alcance y Double Leg.',
-    accent: '#ef4444', specials: ['Rear Hook', 'Double Leg'], speed: 0.82, power: 1.26, jump: 0.80, punchRange: 1.26, kickRange: 0.94, health: 125,
+    desc: 'Tanque blindado de largo alcance en puños, cabezazo frontal y derribo Double Leg.',
+    accent: '#ef4444', specials: ['Headbutt', 'Double Leg'], speed: 0.82, power: 1.26, jump: 0.80, punchRange: 1.26, kickRange: 0.94, health: 125,
   },
   {
     id: 'mecha', name: 'MECHA', company: 'Titan Heavy Ind.', title: 'Titan Heavy Ind. · Juggernaut MK-IV', gender: 'robot',
-    desc: 'Coloso lento de blindaje rojo, brazos largos con golpes demoledores y Double Leg.',
-    accent: '#dc2626', specials: ['Titan Smash', 'Double Leg'], speed: 0.78, power: 1.32, jump: 0.78, punchRange: 1.36, kickRange: 0.90, health: 135,
+    desc: 'Coloso de blindaje rojo con gancho pesado de largo alcance y derribo Double Leg.',
+    accent: '#dc2626', specials: ['Titan Hook', 'Double Leg'], speed: 0.78, power: 1.32, jump: 0.78, punchRange: 1.36, kickRange: 0.90, health: 135,
   },
 ];
 
@@ -123,7 +123,13 @@ export const MOVES = {
   double_leg: { anim: 'double_leg', total: 0.72, startup: 0.20, active: 0.22, dmg: 15, range: 1.38, height: 'low', push: 1.05, knockdown: true, hitAnim: 'launched', hitstun: 0.95, blockstun: 0.34, shake: 0.48, spark: 'big', sfx: 'charge', dash: 4.0, lunge: 0 },
   strike_a: { anim: 'strike_a', total: 0.5, startup: 0.15, active: 0.12, dmg: 9, range: 1.15, height: 'mid', push: 0.3, hitAnim: 'hit_head', hitstun: 0.42, blockstun: 0.24, shake: 0.2, spark: 'med', sfx: 'punch2', lunge: 0.55 },
   strike_b: { anim: 'strike_b', total: 0.54, startup: 0.16, active: 0.13, dmg: 11, range: 1.15, height: 'mid', push: 0.35, hitAnim: 'hit_body', hitstun: 0.46, blockstun: 0.24, shake: 0.26, spark: 'med', sfx: 'punch2', lunge: 0.55 },
-  strike_c: { anim: 'strike_c', total: 0.62, startup: 0.2, active: 0.13, dmg: 13, range: 1.2, height: 'mid', push: 0.8, knockdown: true, hitAnim: 'launched', hitstun: 0.9, blockstun: 0.3, shake: 0.4, spark: 'big', sfx: 'punch3', lunge: 0.6 },
+  strike_c: { anim: 'strike_c', total: 0.62, startup: 0.2, active: 0.14, dmg: 14, range: 1.2, height: 'mid', push: 0.8, knockdown: true, hitAnim: 'launched', hitstun: 0.9, blockstun: 0.3, shake: 0.4, spark: 'big', sfx: 'punch3', lunge: 0.6 },
+  headbutt: { anim: 'headbutt', total: 0.56, startup: 0.17, active: 0.14, dmg: 14, range: 1.06, height: 'mid', push: 0.75, hitAnim: 'hit_head', hitstun: 0.62, blockstun: 0.30, shake: 0.42, spark: 'big', sfx: 'punch3', lunge: 0.65 },
+  fist_barrage: { anim: 'fist_barrage', total: 0.78, startup: 0.16, active: 0.50, dmg: 15, range: 1.18, height: 'mid', push: 0.45, multihit: [0.16, 0.34, 0.52], hitAnim: 'hit_head', hitstun: 0.50, blockstun: 0.26, shake: 0.28, spark: 'med', sfx: 'punch2', lunge: 0.65 },
+  flurry_body: { anim: 'flurry_body', total: 0.70, startup: 0.14, active: 0.46, dmg: 14, range: 1.14, height: 'mid', push: 0.40, multihit: [0.14, 0.31, 0.48], hitAnim: 'hit_body', hitstun: 0.48, blockstun: 0.24, shake: 0.26, spark: 'med', sfx: 'punch1', lunge: 0.60 },
+  martelo: { anim: 'martelo', total: 0.56, startup: 0.16, active: 0.14, dmg: 12, range: 1.44, height: 'mid', push: 0.60, hitAnim: 'hit_head', hitstun: 0.48, blockstun: 0.24, shake: 0.30, spark: 'med', sfx: 'kick2', lunge: 0.55 },
+  spin_kick: { anim: 'spin_kick', total: 0.72, startup: 0.22, active: 0.16, dmg: 16, range: 1.50, height: 'mid', push: 0.90, knockdown: true, hitAnim: 'launched', hitstun: 0.85, blockstun: 0.32, shake: 0.46, spark: 'big', sfx: 'kick2', lunge: 0.70 },
+  hurricane_kick: { anim: 'hurricane_kick', total: 0.74, startup: 0.18, active: 0.26, dmg: 16, range: 1.48, height: 'overhead', push: 0.85, hop: 1.8, knockdown: true, hitAnim: 'launched', hitstun: 0.88, blockstun: 0.32, shake: 0.45, spark: 'big', sfx: 'kick2', lunge: 0.80 },
   // air attack
   air_kick: { anim: 'kick_front', total: 0.45, startup: 0.12, active: 0.2, dmg: 11, range: 1.25, height: 'overhead', push: 0.4, hitAnim: 'hit_head', hitstun: 0.45, blockstun: 0.26, shake: 0.24, spark: 'med', sfx: 'kick2', air: true },
   // ---- specials (per-character kits) ----
@@ -155,43 +161,43 @@ export const MOVES = {
   super: { anim: 'super_combo', total: 1.85, startup: 0.14, active: 1.5, dmg: 46, range: 1.55, height: 'mid', push: 1.4, knockdown: true, hitAnim: 'launched', hitstun: 2.2, blockstun: 0.55, chip: 9, multihit: [0.14, 0.31, 0.48, 0.65, 0.82, 0.99, 1.16, 1.33], shake: 0.6, spark: 'super', sfx: 'metal', lunge: 1.4 },
 };
 
-// character-specific move kit variations covering all 19 MMA FBX techniques + 15-hit choreographed Katas
+// character-specific move kit variations covering all MMA FBX techniques + 15-hit choreographed Katas
 export const KITS = {
   t800: {
-    lp: 'jab', hp: 'cross', lk: 'kick_front', hk: 'kick_round', s1: 'strike_b', s2: 'uppercut',
-    armPool: ['jab', 'cross', 'jab_cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'body_uppercut', 'uppercut', 'rear_hook'],
-    legPool: ['kick_front', 'teep', 'low_kick', 'clinch_knee', 'body_kick', 'knee', 'kick_round'],
-    superSeq: ['jab', 'cross', 'jab_cross', 'strike_a', 'rear_elbow', 'body_uppercut', 'hook', 'clinch_knee', 'knee', 'low_kick', 'body_kick', 'strike_b', 'uppercut', 'rear_hook', 'kick_round'],
+    lp: 'jab', hp: 'cross', lk: 'kick_front', hk: 'kick_round', s1: 'fist_barrage', s2: 'uppercut',
+    armPool: ['jab', 'cross', 'jab_cross', 'hook', 'strike_a', 'rear_elbow', 'strike_b', 'body_uppercut', 'uppercut', 'rear_hook', 'fist_barrage', 'headbutt'],
+    legPool: ['kick_front', 'teep', 'low_kick', 'clinch_knee', 'martelo', 'body_kick', 'knee', 'kick_round'],
+    superSeq: ['jab', 'cross', 'jab_cross', 'strike_a', 'rear_elbow', 'body_uppercut', 'hook', 'fist_barrage', 'clinch_knee', 'martelo', 'low_kick', 'body_kick', 'strike_b', 'headbutt', 'kick_round'],
   },
   atlas: {
-    lp: 'hook', hp: 'strike_c', lk: 'low_kick', hk: 'kick_round', s1: 'clinch_knee', s2: 'double_leg',
-    armPool: ['hook', 'rear_hook', 'cross', 'body_uppercut', 'rear_elbow', 'strike_b', 'strike_c', 'uppercut'],
-    legPool: ['clinch_knee', 'knee', 'low_kick', 'body_kick', 'teep', 'kick_front', 'kick_round', 'double_leg'],
-    superSeq: ['hook', 'cross', 'rear_hook', 'clinch_knee', 'knee', 'body_kick', 'strike_a', 'uppercut', 'teep', 'low_kick', 'strike_b', 'rear_elbow', 'body_uppercut', 'kick_round', 'double_leg'],
+    lp: 'hook', hp: 'strike_c', lk: 'low_kick', hk: 'kick_round', s1: 'headbutt', s2: 'double_leg',
+    armPool: ['hook', 'rear_hook', 'cross', 'body_uppercut', 'rear_elbow', 'strike_b', 'strike_c', 'uppercut', 'headbutt', 'flurry_body'],
+    legPool: ['clinch_knee', 'knee', 'low_kick', 'body_kick', 'teep', 'kick_front', 'spin_kick', 'kick_round', 'double_leg'],
+    superSeq: ['hook', 'cross', 'rear_hook', 'headbutt', 'clinch_knee', 'knee', 'body_kick', 'strike_a', 'uppercut', 'flurry_body', 'low_kick', 'strike_b', 'spin_kick', 'kick_round', 'double_leg'],
   },
   tesla: {
-    lp: 'jab', hp: 'strike_a', lk: 'teep', hk: 'body_kick', s1: 'strike_a', s2: 'single_leg',
-    armPool: ['jab', 'jab_cross', 'strike_a', 'rear_elbow', 'cross', 'hook', 'strike_b', 'body_uppercut', 'uppercut'],
-    legPool: ['teep', 'kick_front', 'low_kick', 'clinch_knee', 'knee', 'body_kick', 'kick_round'],
-    superSeq: ['jab', 'strike_a', 'cross', 'rear_elbow', 'jab_cross', 'teep', 'low_kick', 'clinch_knee', 'strike_b', 'jab', 'body_uppercut', 'rear_hook', 'kick_front', 'kick_round', 'single_leg'],
+    lp: 'jab', hp: 'strike_a', lk: 'teep', hk: 'body_kick', s1: 'flurry_body', s2: 'single_leg',
+    armPool: ['jab', 'jab_cross', 'strike_a', 'rear_elbow', 'cross', 'hook', 'strike_b', 'body_uppercut', 'uppercut', 'flurry_body', 'fist_barrage'],
+    legPool: ['teep', 'kick_front', 'low_kick', 'martelo', 'clinch_knee', 'knee', 'body_kick', 'kick_round'],
+    superSeq: ['jab', 'strike_a', 'cross', 'rear_elbow', 'jab_cross', 'flurry_body', 'teep', 'martelo', 'low_kick', 'clinch_knee', 'strike_b', 'fist_barrage', 'body_uppercut', 'kick_round', 'single_leg'],
   },
   agility: {
-    lp: 'jab', hp: 'strike_b', lk: 'kick_front', hk: 'kick_round', s1: 'single_leg', s2: 'kick_round',
-    armPool: ['jab', 'strike_a', 'rear_elbow', 'jab_cross', 'strike_b', 'hook', 'uppercut'],
-    legPool: ['kick_front', 'teep', 'low_kick', 'clinch_knee', 'knee', 'body_kick', 'kick_round', 'single_leg'],
-    superSeq: ['jab', 'kick_front', 'low_kick', 'clinch_knee', 'teep', 'strike_a', 'rear_elbow', 'body_kick', 'strike_b', 'knee', 'kick_front', 'uppercut', 'body_uppercut', 'kick_round', 'single_leg'],
+    lp: 'jab', hp: 'strike_b', lk: 'martelo', hk: 'spin_kick', s1: 'spin_kick', s2: 'hurricane_kick',
+    armPool: ['jab', 'strike_a', 'rear_elbow', 'jab_cross', 'strike_b', 'hook', 'uppercut', 'fist_barrage'],
+    legPool: ['kick_front', 'teep', 'low_kick', 'martelo', 'clinch_knee', 'knee', 'body_kick', 'spin_kick', 'hurricane_kick', 'kick_round', 'single_leg'],
+    superSeq: ['jab', 'kick_front', 'martelo', 'low_kick', 'clinch_knee', 'teep', 'strike_a', 'rear_elbow', 'spin_kick', 'strike_b', 'knee', 'hurricane_kick', 'uppercut', 'kick_round', 'single_leg'],
   },
   xpen: {
-    lp: 'cross', hp: 'rear_hook', lk: 'clinch_knee', hk: 'body_kick', s1: 'rear_hook', s2: 'double_leg',
-    armPool: ['cross', 'hook', 'rear_hook', 'body_uppercut', 'strike_a', 'rear_elbow', 'strike_b', 'strike_c', 'uppercut'],
-    legPool: ['clinch_knee', 'knee', 'low_kick', 'body_kick', 'kick_round', 'teep', 'kick_front'],
-    superSeq: ['cross', 'hook', 'rear_hook', 'body_uppercut', 'strike_a', 'clinch_knee', 'strike_b', 'rear_elbow', 'uppercut', 'low_kick', 'body_kick', 'knee', 'strike_c', 'kick_round', 'double_leg'],
+    lp: 'cross', hp: 'rear_hook', lk: 'clinch_knee', hk: 'body_kick', s1: 'headbutt', s2: 'double_leg',
+    armPool: ['cross', 'hook', 'rear_hook', 'body_uppercut', 'strike_a', 'rear_elbow', 'strike_b', 'strike_c', 'uppercut', 'headbutt', 'flurry_body'],
+    legPool: ['clinch_knee', 'knee', 'low_kick', 'body_kick', 'spin_kick', 'kick_round', 'teep', 'kick_front'],
+    superSeq: ['cross', 'hook', 'rear_hook', 'headbutt', 'body_uppercut', 'strike_a', 'clinch_knee', 'flurry_body', 'strike_b', 'rear_elbow', 'low_kick', 'spin_kick', 'strike_c', 'kick_round', 'double_leg'],
   },
   mecha: {
-    lp: 'hook', hp: 'strike_c', lk: 'knee', hk: 'body_kick', s1: 'strike_c', s2: 'double_leg',
-    armPool: ['hook', 'rear_hook', 'strike_c', 'body_uppercut', 'strike_a', 'strike_b', 'cross', 'jab_cross', 'rear_elbow', 'uppercut'],
-    legPool: ['knee', 'clinch_knee', 'low_kick', 'body_kick', 'kick_round', 'kick_front'],
-    superSeq: ['hook', 'cross', 'rear_hook', 'strike_a', 'body_uppercut', 'rear_elbow', 'strike_b', 'jab_cross', 'clinch_knee', 'low_kick', 'strike_c', 'rear_hook', 'body_kick', 'uppercut', 'double_leg'],
+    lp: 'hook', hp: 'strike_c', lk: 'knee', hk: 'hurricane_kick', s1: 'strike_c', s2: 'double_leg',
+    armPool: ['hook', 'rear_hook', 'strike_c', 'body_uppercut', 'strike_a', 'strike_b', 'cross', 'jab_cross', 'rear_elbow', 'uppercut', 'headbutt', 'fist_barrage'],
+    legPool: ['knee', 'clinch_knee', 'low_kick', 'body_kick', 'hurricane_kick', 'spin_kick', 'kick_front'],
+    superSeq: ['hook', 'cross', 'rear_hook', 'strike_a', 'headbutt', 'body_uppercut', 'rear_elbow', 'fist_barrage', 'strike_b', 'clinch_knee', 'low_kick', 'strike_c', 'hurricane_kick', 'uppercut', 'double_leg'],
   },
 };
 
